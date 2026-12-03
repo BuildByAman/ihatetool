@@ -2,6 +2,8 @@
 from html import escape
 from pathlib import Path
 import json
+import re
+from info_layout import assets, header, sidebar
 
 dist = Path(__file__).resolve().parents[1] / 'dist'
 origin = 'https://ihatetool.site'
@@ -25,7 +27,7 @@ pages = {
         'Privacy',
         'Learn how ihatetool handles tool inputs, local storage, network requests and Windows app data.',
         '''
-<p>This page covers ihatetool.site and the ihatetool Windows app. Updated December 3, 2026.</p>
+<p>Local tools process files and text on your device. You can manage saved files, preferences and recent activity in Settings.</p>
 <h2>Files and text</h2>
 <p>Files selected for local processing and text entered in local tools are handled in your browser or desktop app. The site has no account or file-upload service for those tools.</p>
 <h2>Network requests</h2>
@@ -64,11 +66,15 @@ pages = {
 <p>Close ihatetool. In Windows 11, open <strong>Settings &gt; Apps &gt; Installed apps</strong>, find ihatetool, and select <strong>Uninstall</strong>. Confirm using the Windows prompt. On Windows 10, use <strong>Settings &gt; Apps &gt; Apps &amp; features</strong>.</p>''',
     ),
 }
-navigation = '<a href="/">Home</a><a href="/all-tools/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="/windows/">Windows</a>'
-
 def render(title, description, body, url):
-    active = url.removesuffix('/')
-    links = navigation.replace(f'href="/{active.split("/")[-1]}/"', f'href="/{active.split("/")[-1]}/" aria-current="page"')
+    path = url.removeprefix(origin)
+    intro = re.match(r'\s*(<p>.*?</p>)', body, re.S)
+    lead = intro[1] if intro else f'<p>{escape(description)}</p>'
+    sections = body[intro.end():] if intro else body
+    sections = re.sub(r'<h2>(.*?)</h2>(.*?)(?=<h2>|$)',
+                      r'<section class="info-section"><h2>\1</h2><div>\2</div></section>', sections, flags=re.S)
+    heading = 'Keep your work on this device' if path == '/privacy/' else title
+    kicker = f'<p class="info-kicker">{escape(title)}</p>' if heading != title else ''
     schema = json.dumps({
         '@context': 'https://schema.org', '@type': 'WebPage',
         'name': title, 'description': description, 'url': url,
@@ -101,21 +107,19 @@ def render(title, description, body, url):
 <link rel="stylesheet" href="/analytics.css">
 <script src="/analytics-config.js" defer></script>
 <script src="/analytics.js" defer></script>
-<link rel="stylesheet" href="/info.css">
-<script src="/info-theme.js" defer></script>
+{assets()}
 <script type="application/ld+json">{schema}</script>
 <title>{escape(title)} | ihatetool</title>
 <link rel="stylesheet" href="/language.css"><script src="/language-codes.js" defer></script><script src="/language.js" defer></script></head>
 <body class="info-page">
 <a class="info-skip" href="#main">Skip to content</a>
-<aside class="info-rail"><a class="wordmark" href="/"><img src="/logo.png" alt="">ihatetool</a><nav aria-label="Site">{links}</nav></aside>
+{sidebar(path)}
 <div class="info-shell">
-  <header class="info-header">
-    <a class="wordmark" href="/"><img src="/logo.png" alt="">ihatetool</a>
-    <div class="info-breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>{escape(title)}</span></div>
-    <details class="info-mobile-nav"><summary>Browse</summary><nav aria-label="Site">{links}</nav></details>
-  </header>
-  <main id="main"><article class="info-article"><h1>{escape(title)}</h1>{body}</article></main>
+  {header()}
+  <main id="main"><article class="info-article">
+    <div class="info-hero">{kicker}<h1>{escape(heading)}</h1>{lead}</div>
+{sections}
+  </article></main>
 </div>
 </body>
 </html>

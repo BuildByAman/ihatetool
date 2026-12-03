@@ -62,3 +62,5 @@ aside[class*="sidebar-width"] nav li[data-cat] > div > a > span:last-child { fle
 aside[class*="sidebar-width"] nav li[data-cat] > div > button {
   align-self: center; justify-self: center; margin: 0;
 }
+
+aside .rail-index, dialog .mobile-tools-index { display: none !important; }

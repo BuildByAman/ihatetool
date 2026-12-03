@@ -31,3 +31,5 @@ category.addEventListener('change', filter);
 filter();
 
 new MutationObserver(filter).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+if (location.hash === "#query") query.focus();
