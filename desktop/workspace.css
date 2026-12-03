@@ -72,3 +72,11 @@
 @media (max-width: 63rem) {
   #main > div:has(> .workspace-dashboard) > div:first-child > p:nth-of-type(2) { display: none; }
 }
+
+/* Keep horizontal carousels inside the resizable app pane. */
+#main .workspace-dashboard :is(nav, ul, div)[class*="overflow-x-auto"] {
+  max-width: 100%;
+  margin-inline: 0;
+  padding-inline: .15rem;
+  scroll-padding-inline: .15rem;
+}

@@ -167,6 +167,23 @@ function samplePdf() {
       }
     }
     console.log('Desktop viewport bounds passed at 1024×600, 1280×720 and 1920×1080');
+    if (loopback) {
+      await page.goto(origin + '/', { waitUntil: 'networkidle' });
+      for (const [width, height] of [[1366, 768], [720, 500], [620, 420], [1366, 768]]) {
+        await page.setViewportSize({ width, height });
+        const fits = await page.locator('.workspace-dashboard').evaluate(workspace => {
+          const pane = workspace.parentElement;
+          const quick = workspace.querySelector('[aria-labelledby="quick-h"] > ul');
+          const drop = workspace.querySelector('.workspace-file-drop');
+          return pane.scrollWidth <= pane.clientWidth + 1 &&
+            quick.scrollWidth <= quick.clientWidth + 1 &&
+            drop.getBoundingClientRect().right <= pane.getBoundingClientRect().right + 1;
+        });
+        assert.ok(fits, `Windows workspace overflow after resize to ${width}×${height}`);
+        await page.locator('.workspace-file-drop').getByRole('button', { name: 'Choose file' }).waitFor();
+      }
+      console.log('Windows workspace survives narrow resize and restore without horizontal overflow');
+    }
 
     await page.goto(origin, { waitUntil: 'networkidle' });
     await page.locator('.workspace-dashboard').getByRole('link', { name: 'Contact', exact: true }).first().click();
