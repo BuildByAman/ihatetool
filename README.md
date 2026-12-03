@@ -20,6 +20,12 @@ Windows distribution uses an MSIX package submitted through Microsoft Partner Ce
 
 Check `/all-tools/`, `/privacy/`, `/robots.txt`, `/llms.txt` and `/sitemap.xml` after deployment. The sitemap uses `https://ihatetool.site` as the canonical origin.
 
+## Google Search Console
+
+Add a **Domain** property for `ihatetool.site` and verify it with the TXT record Google provides in Cloudflare DNS. In **Sitemaps**, submit `https://ihatetool.site/sitemap.xml` once. It lists the public canonical pages, including all 546 tools. Use the **Page indexing** report to see which URLs Google indexed and the **URL Inspection** tool to check a specific page. Sitemap submission helps Google discover URLs. Google decides when to crawl and index each page.
+
+The homepage defines **ihatetool** as the site name in `WebSite` structured data. Public pages share branded titles, canonical URLs and the website's Open Graph site name.
+
 ## Language switcher
 
 The globe in the website header switches between English, Simplified Chinese and Japanese. Each language has a shareable URL such as `/en/`, `/zh/contact/` or `/ja/tools/pdf-merge/`. Unprefixed URLs default to English. Chinese and Japanese interface copy is rendered in the browser from bundled dictionaries in `dist/locales/`. Tool inputs and files are not submitted to a translation service. English URLs remain canonical for search engines.

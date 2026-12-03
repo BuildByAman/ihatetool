@@ -53,6 +53,7 @@ schema = json.dumps({
     'name': 'All tools | ihatetool', 'url': origin + '/all-tools/',
     'description': f'Browse {total} browser tools for images, PDFs, text, files and data.',
     'isPartOf': {'@id': origin + '/#website'},
+    'publisher': {'@id': origin + '/#organization'},
     'mainEntity': {
         '@type': 'ItemList', 'numberOfItems': total,
         'itemListElement': [
@@ -76,9 +77,19 @@ directory.mkdir(exist_ok=True)
 <link rel="stylesheet" href="/all-tools/directory.css">
 <script src="/all-tools/directory.js" defer></script>
 <meta name="description" content="Browse {total} ihatetool tools for images, PDFs, files, data and more. Filter by category or search by tool name.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ihatetool">
 <meta property="og:title" content="All tools | ihatetool">
+<meta property="og:description" content="Browse {total} ihatetool tools for images, PDFs, files, data and more. Filter by category or search by tool name.">
 <meta property="og:url" content="{origin}/all-tools/">
 <meta property="og:image" content="{origin}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ihatetool, a toolbox for everyday files and data">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="All tools | ihatetool">
+<meta name="twitter:description" content="Browse {total} ihatetool tools for images, PDFs, files, data and more. Filter by category or search by tool name.">
+<meta name="twitter:image" content="{origin}/og.png">
 <script type="application/ld+json">{schema}</script>
 <title>All tools | ihatetool</title>
 <link rel="stylesheet" href="/language.css"><script src="/language-codes.js" defer></script><script src="/language.js" defer></script></head>
