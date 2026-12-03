@@ -1,30 +1,27 @@
 # ihatetool for Android
 
-A native Flutter toolbox for working on files and text on Android. It uses the system file picker, Save As and share sheet. Processing runs on the device. The app does not use a WebView or bundle the website.
+ihatetool is a hybrid Android app. The native Android shell provides tool search, bookmarks, a tab bar, and System, Light, and Dark appearance. Its WebView runs all 546 bundled website tool pages from the APK. Tools that explicitly retrieve remote resources still need a network connection.
 
-## Tools
+The system file picker opens documents and supports multiple selection for tools that request it. Web-generated files use Android's Create Document and share sheets. The app accepts exports up to 128 MiB. Export support requires an Android System WebView that exposes the AndroidX WebMessageListener feature.
 
-- Text editor, cleaner and counter
-- JSON formatter and minifier
-- Base64 text encoder and decoder
-- SHA-256 checksums for text and files
-- Image resize, rotation, PNG and JPEG conversion
-- Images to PDF and ZIP creation
+## Install the preview
 
-The Android catalog is currently 15 tools. The separate website and Windows builds have a larger catalog.
+Download [the Android preview APK](preview/ihatetool-android-preview.apk) on an Android 7.0 or later device, open it in Files, and choose Install. Android may ask you to allow installs from that source. This build uses a test signing key. If Android reports a signing conflict with an older preview, export any data you need before you uninstall the old app.
 
-## Run and build
+## Build
 
-Install Flutter 3.50 or newer and the Android SDK. From this branch:
+Prerequisites are JDK 21, Python 3, and Android SDK Platform 36. Set `ANDROID_HOME` to your Android SDK. Check out this repository's `website` branch in a separate directory and pass its `dist` folder to Gradle.
 
 ```sh
-flutter pub get
-flutter analyze
-flutter test
-flutter run
-flutter build apk --debug
+git worktree add /tmp/ihatetool-website origin/website
+cd android
+./gradlew :app:assembleRelease -PwebsiteDist=/tmp/ihatetool-website/dist
 ```
 
-The debug APK is under `build/app/outputs/flutter-apk/`. For Google Play, configure an upload keystore outside the repo and build a release app bundle.
+The release APK is unsigned by default. Add `-PpreviewSigning=true` for a locally installable test APK. The result is under `android/app/build/outputs/apk/release/`. The bundled web export and search index are generated at build time.
 
-Select **Open file** or **Open files** to import files through Android's picker. After processing, **Save to device** opens the Android save dialog. Choose **Downloads** or another folder. **Share** opens the system share sheet. Imported files are read locally and unchanged. Limits are 24 MB per file, 48 MB per batch and 16 megapixels per image. Text imports accept UTF-8 files up to 1 MB.
+To run the mobile browser regression check, install Playwright and run `node checks/check-hybrid.cjs /tmp/ihatetool-website/dist` from the repository root. The test uses Chromium and a simulated Android export bridge.
+
+The bundled website code is shared with the website branch. The previous standalone Flutter implementation has been replaced by this Android shell.
+
+Report issues with the tool name, device model, Android version, and Android System WebView version to [aman@ihatetool.site](mailto:aman@ihatetool.site).

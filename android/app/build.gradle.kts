@@ -1,41 +1,51 @@
 plugins {
     id("com.android.application")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
-    id("dev.flutter.flutter-gradle-plugin")
+}
+
+val websiteDist = providers.gradleProperty("websiteDist")
+val websiteAssets = layout.buildDirectory.dir("generated/websiteAssets")
+val stageWebsite = tasks.register<Exec>("stageWebsite") {
+    inputs.dir(websiteDist.map { rootProject.file(it) })
+    inputs.file(rootProject.file("../scripts/stage_website.py"))
+    outputs.dir(websiteAssets)
+    doFirst {
+        val source = websiteDist.orNull ?: throw GradleException("Pass -PwebsiteDist=/path/to/website/dist")
+        commandLine("python3", rootProject.file("../scripts/stage_website.py"),
+            rootProject.file(source), websiteAssets.get().asFile)
+    }
 }
 
 android {
     namespace = "site.ihatetool.ihatetool"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "site.ihatetool.ihatetool"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 2
+        versionName = "2.0.0"
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    defaultConfig {
-        applicationId = "site.ihatetool.ihatetool"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
-        versionCode = flutter.versionCode
-        versionName = flutter.versionName
+    buildTypes {
+        release {
+            if (providers.gradleProperty("previewSigning").orNull == "true") {
+                signingConfig = signingConfigs.getByName("debug")
+            }
+        }
     }
 
+    sourceSets.getByName("main").assets.directories.add(websiteAssets.get().asFile.absolutePath)
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-    }
-}
+tasks.named("preBuild") { dependsOn(stageWebsite) }
 
-flutter {
-    source = "../.."
+dependencies {
+    implementation("androidx.webkit:webkit:1.14.0")
+    implementation("androidx.core:core:1.16.0")
 }
