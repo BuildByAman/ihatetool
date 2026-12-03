@@ -5,7 +5,6 @@ ihatetool is a browser and Windows toolbox with 546 utilities for PDFs, images, 
 | Directory | Contents |
 | --- | --- |
 | `dist/` | Deployable HTML, client bundles, tool assets, metadata and site pages |
-| `desktop/` | Go and WebView2 application, Windows setup scripts and MSIX template |
 | `scripts/` | Generators for the public information pages and tool directory |
 | `checks/` | Build integrity, browser workflows, tool startup, offline assets and analytics tests |
 
@@ -17,7 +16,7 @@ Use Node.js 22.12 or later and Python 3. Run `npx wrangler dev` from the reposit
 
 Activate `ihatetool.site` as a Cloudflare zone in your account. Run `npx wrangler login` and then `npx wrangler deploy` from the repository root. Wrangler serves `dist/` and binds the production hostname using `wrangler.jsonc`.
 
-Windows distribution uses an MSIX package submitted through Microsoft Partner Center. The Store listing supplies the install screen, and Windows Settings supplies the uninstall confirmation. See [the Windows build and Store guide](desktop/README.md).
+Windows distribution uses an MSIX package submitted through Microsoft Partner Center. The Store listing supplies the install screen, and Windows Settings supplies the uninstall confirmation. See [the Windows branch build and Store guide](https://github.com/darkdevil-dev/ihatetool/blob/windows/desktop/README.md).
 
 Check `/all-tools/`, `/privacy/`, `/robots.txt`, `/llms.txt` and `/sitemap.xml` after deployment. The sitemap uses `https://ihatetool.site` as the canonical origin.
 
@@ -44,7 +43,7 @@ node checks/check-tool-mounts.cjs
 npx wrangler deploy --dry-run
 ```
 
-Browser checks need Playwright and Chromium. Install Playwright with `npm install --no-save playwright` and set `IHATETOOL_CHROMIUM` to a Chromium executable if needed. The catalog test checks startup on each tool, while browser workflows exercise input and output on selected tools. Run `go test ./...` in `desktop/` for the local asset server. Native Windows installation, uninstall and Store certification require Windows testing.
+Browser checks need Playwright and Chromium. Install Playwright with `npm install --no-save playwright` and set `IHATETOOL_CHROMIUM` to a Chromium executable if needed. The catalog test checks startup on each tool, while browser workflows exercise input and output on selected tools.
 
 ## Support
 
