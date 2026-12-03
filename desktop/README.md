@@ -6,6 +6,12 @@ Once the listing is published, users select **Get** or **Install** in Microsoft 
 
 To remove a Store install, users select **Uninstall** for ihatetool in Windows Settings and confirm in the Windows prompt. The Store and Windows Settings own their respective screens. The packaged app keeps its WebView2 data in package-local storage so Windows can manage it on removal.
 
+## Windows build downloads
+
+The [Windows packaging workflow](https://github.com/BuildByAman/ihatetool/actions/workflows/windows-package.yml) builds the x64 executable and validates the unsigned MSIX using the Windows SDK. Download the artifact from a successful run. The executable can be launched directly. Upload the MSIX to Partner Center for the reserved ihatetool product. The unsigned package is intended for Store submission.
+
+The bundled website snapshot is pinned in `website-revision.txt`.
+
 ## Rebuild
 
 Run `python desktop/build-bundle.py` from the repository root. Run the following from `desktop/` on Windows with Go 1.25 or later. Change `amd64` to `arm64` for the ARM64 build.
@@ -23,9 +29,9 @@ go build -trimpath -ldflags '-s -w -H=windowsgui' -o ihatetool.exe .
 2. On Windows, install the Windows SDK and open its developer shell so `MakeAppx.exe` is available. Use the files in this directory plus the built executable. Run the command with your actual identity values.
 
 ```powershell
-.\New-StorePackage.ps1 -IdentityName 'YOUR-PACKAGE-IDENTITY' `
-  -Publisher 'CN=YOUR-PUBLISHER-ID' `
-  -PublisherDisplayName 'YOUR-PUBLISHER-DISPLAY-NAME' `
+.\New-StorePackage.ps1 -IdentityName 'Amanblaze.ihatetool' `
+  -Publisher 'CN=A529C094-804D-4718-8B2D-0324EE0B2EDA' `
+  -PublisherDisplayName 'Amanblaze' `
   -Exe .\ihatetool.exe -Version 1.0.0.0 -Architecture x64
 ```
 

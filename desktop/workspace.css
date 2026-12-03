@@ -1,0 +1,74 @@
+/* Layout for the Windows window, including narrow restored and snapped sizes. */
+#main:has(.workspace-dashboard) { min-width: 0; }
+#main > div:has(> .workspace-dashboard) { overflow-x: clip; scrollbar-gutter: stable; }
+#main > div:has(> .workspace-dashboard) > div:first-child {
+  min-width: 0;
+  padding-inline: clamp(.8rem, 2.6vw, 1.6rem);
+  gap: .7rem;
+  border-bottom-width: 1px;
+}
+#main > div:has(> .workspace-dashboard) > div:first-child > p:nth-of-type(2) {
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: .45rem .75rem;
+}
+#main .workspace-dashboard {
+  container-type: inline-size;
+  min-width: 0;
+  padding: clamp(.8rem, 2.6vw, 1.6rem);
+  padding-bottom: 2rem;
+  gap: clamp(1.1rem, 2.8vw, 1.8rem);
+}
+#main .workspace-dashboard > section[aria-label="ihatetool"] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: clamp(.9rem, 3cqw, 1.55rem);
+  border: 1px solid var(--line-soft);
+  border-radius: .9rem;
+}
+#main .workspace-dashboard > section[aria-label="ihatetool"] > div { min-width: 0; }
+#main .workspace-dashboard section[aria-label="ihatetool"] h1 { font-size: clamp(1.7rem, 4cqw, 2.6rem); }
+#main .workspace-dashboard section[aria-label="ihatetool"] h1 + p { max-width: 48ch; }
+#main .workspace-dashboard .workspace-file-drop {
+  min-width: 0;
+  min-height: 0;
+  border: 1px dashed var(--line-mid);
+  --surface: var(--paper-2);
+  --ink: var(--ink-2);
+  color: var(--ink-2);
+  box-shadow: none;
+}
+#main .workspace-dashboard .workspace-file-drop .dropzone-icon {
+  inline-size: 2rem;
+  block-size: 2rem;
+  min-height: 0;
+  transform: none;
+  box-shadow: none;
+}
+#main .workspace-dashboard .workspace-file-drop [aria-live] { font-size: 1.25rem; line-height: 1.2; text-transform: none; }
+#main .workspace-dashboard .workspace-file-drop [aria-live] + p { font-size: .92rem; }
+#main .workspace-dashboard .workspace-file-drop button { max-width: 100%; white-space: normal; }
+#main .workspace-dashboard [aria-labelledby="quick-h"] > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .55rem;
+  margin-inline: 0;
+  padding-inline: 0;
+  overflow: visible;
+}
+#main .workspace-dashboard [aria-labelledby="quick-h"] > ul li { min-width: 0; }
+#main .workspace-dashboard [aria-labelledby="quick-h"] > ul a {
+  width: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-width: 1px;
+}
+@container (min-width: 660px) {
+  #main .workspace-dashboard > section[aria-label="ihatetool"] {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+@media (max-width: 63rem) {
+  #main > div:has(> .workspace-dashboard) > div:first-child > p:nth-of-type(2) { display: none; }
+}

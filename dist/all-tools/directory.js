@@ -13,16 +13,23 @@ function filter() {
     let matches = 0;
     const categoryMatches = !category.value || category.value === group.dataset.category;
     for (const { row, name } of rows) {
-      row.hidden = !categoryMatches || !terms.every(term => name.includes(term));
+      row.hidden = !categoryMatches || !terms.every(term => name.includes(term) || row.textContent.toLowerCase().includes(term));
       if (!row.hidden) matches++;
     }
     group.hidden = matches === 0;
     shown += matches;
   }
-  results.textContent = shown === 0 ? 'No tools match your search' : `${shown} ${shown === 1 ? 'tool' : 'tools'}`;
+  const language = document.documentElement.lang;
+  if (language === 'zh-Hans') results.textContent = shown === 0 ? '没有找到匹配的工具' : `${shown} 个工具`;
+  else if (language === 'ja') results.textContent = shown === 0 ? '一致するツールがありません' : `${shown} 件のツール`;
+  else results.textContent = shown === 0 ? 'No tools match your search' : `${shown} ${shown === 1 ? 'tool' : 'tools'}`;
 }
 
 document.querySelector('.filters').hidden = false;
 query.addEventListener('input', filter);
 category.addEventListener('change', filter);
 filter();
+
+new MutationObserver(filter).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+if (location.hash === "#query") query.focus();

@@ -3,10 +3,10 @@
          xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
          IgnorableNamespaces="uap rescap">
-  <Identity Name="Example.ihatetool" Publisher="CN=Example" Version="1.0.0.0" ProcessorArchitecture="x64"/>
+  <Identity Name="Amanblaze.ihatetool" Publisher="CN=A529C094-804D-4718-8B2D-0324EE0B2EDA" Version="1.0.0.0" ProcessorArchitecture="x64"/>
   <Properties>
     <DisplayName>ihatetool</DisplayName>
-    <PublisherDisplayName>Example</PublisherDisplayName>
+    <PublisherDisplayName>Amanblaze</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
   <Dependencies>

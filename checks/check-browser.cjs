@@ -102,8 +102,8 @@ function samplePdf() {
     const sidebar = page.getByRole('complementary', { name: 'Main navigation' });
     await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click({ timeout: 10000 });
     await sidebar.getByRole('button', { name: 'Expand sidebar' }).waitFor({ timeout: 10000 });
-    await sidebar.getByRole('link', { name: 'All tools' }).click();
-    await page.waitForURL(origin + '/all-tools/');
+    assert.equal(await sidebar.getByRole('link', { name: 'All tools' }).count(), 0);
+    await page.goto(origin + '/all-tools/');
     assert.equal(await page.locator('#catalog a').count(), 546);
     await page.getByRole('searchbox', { name: 'Search by name' }).fill('JSON Formatter');
     await page.getByRole('combobox', { name: 'Category' }).selectOption('data');
@@ -113,8 +113,8 @@ function samplePdf() {
     await page.goto(origin, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: 'Browse', exact: true }).click();
     const drawer = page.getByRole('dialog', { name: 'Browse tools' });
-    await drawer.getByRole('link', { name: 'All tools' }).click();
-    await page.waitForURL(origin + '/all-tools/');
+    assert.equal(await drawer.getByRole('link', { name: 'All tools' }).count(), 0);
+    await page.keyboard.press('Escape');
     assert.equal(await page.locator('body').evaluate(el => el.scrollWidth > innerWidth), false);
     console.log('Desktop rail, mobile browse drawer, and directory filters passed');
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -171,11 +171,24 @@ function samplePdf() {
     await page.goto(origin, { waitUntil: 'networkidle' });
     await page.locator('.workspace-dashboard').getByRole('link', { name: 'Contact', exact: true }).first().click();
     await page.getByRole('heading', { name: 'Report a bug' }).waitFor();
-    for (const [route, heading] of [['about', 'About ihatetool'], ['privacy', 'Privacy'], ['windows', 'ihatetool for Windows']]) {
+    for (const [route, heading] of [['about', 'About ihatetool'], ['privacy', 'Keep your work on this device'], ['windows', 'ihatetool for Windows']]) {
       await page.goto(origin + '/' + route + '/');
       await page.getByRole('heading', { name: heading, exact: true }).waitFor();
     }
-    console.log('Contact navigation and standalone About, Privacy, and Windows pages passed');
+    await page.goto(origin + '/privacy/');
+    const infoRail = page.locator('.info-page > aside');
+    assert.equal(await infoRail.getByRole('link', { name: 'All tools' }).count(), 0);
+    assert.equal(await infoRail.locator('li[data-cat]').count(), 12);
+    await infoRail.getByRole('button', { name: 'Expand PDF' }).click();
+    await infoRail.locator('li[data-cat="pdf"] .info-category-links a').first().waitFor();
+    await infoRail.getByRole('button', { name: 'Collapse sidebar' }).click();
+    await infoRail.getByRole('button', { name: 'Expand sidebar' }).click();
+    await page.setViewportSize({ width: 320, height: 780 });
+    await page.getByRole('button', { name: 'Browse', exact: true }).click();
+    await infoRail.getByRole('link', { name: 'Favorites', exact: true }).waitFor();
+    await page.keyboard.press('Escape');
+    assert.ok(await page.locator('.info-hero').evaluate(element => element.getBoundingClientRect().right <= innerWidth));
+    console.log('Shared info-page sidebar, categories, and mobile hero passed');
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

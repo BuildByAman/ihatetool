@@ -61,22 +61,73 @@ func run() error {
 	}()
 	defer server.Close()
 
+	width, height := startupSize()
 	window := webview.NewWithOptions(webview.WebViewOptions{
 		DataPath:      profile,
 		AutoFocus:     true,
-		WindowOptions: webview.WindowOptions{Title: "ihatetool", Width: 1200, Height: 800, Center: true},
+		WindowOptions: webview.WindowOptions{Title: "ihatetool", Width: uint(width), Height: uint(height), Center: true},
 	})
 	if window == nil {
 		return errors.New("ihatetool needs Microsoft Edge WebView2 Runtime. Install the Evergreen Runtime and try again.")
 	}
+	window.SetSize(min(580, width), min(420, height), webview.HintMin)
+	defer setWindowIcon(uintptr(window.Window()))()
 	defer window.Destroy()
-	// Preserve the system taskbar and work area while starting maximized.
-	showWindow := syscall.NewLazyDLL("user32.dll").NewProc("ShowWindow")
-	_, _, _ = showWindow.Call(uintptr(window.Window()), 3) // SW_MAXIMIZE
 	window.Navigate("http://" + localAddress + "/")
 	window.Run()
 	return nil
 }
+
+func startupSize() (int, int) {
+	type workRect struct{ left, top, right, bottom int32 }
+	var bounds workRect
+	getWorkArea := syscall.NewLazyDLL("user32.dll").NewProc("SystemParametersInfoW")
+	ok, _, _ := getWorkArea.Call(0x0030, 0, uintptr(unsafe.Pointer(&bounds)), 0) // SPI_GETWORKAREA
+	if ok == 0 || bounds.right <= bounds.left || bounds.bottom <= bounds.top {
+		return 1000, 700
+	}
+	return min(1280, int(bounds.right-bounds.left)*9/10),
+		min(870, int(bounds.bottom-bounds.top)*9/10)
+}
+
+func setWindowIcon(hwnd uintptr) func() {
+	file, err := os.CreateTemp("", "ihatetool-*.ico")
+	if err != nil {
+		return func() {}
+	}
+	defer os.Remove(file.Name())
+	_, err = file.Write(windowIcon)
+	closeErr := file.Close()
+	if err != nil || closeErr != nil {
+		return func() {}
+	}
+	name, err := syscall.UTF16PtrFromString(file.Name())
+	if err != nil {
+		return func() {}
+	}
+	user32 := syscall.NewLazyDLL("user32.dll")
+	load := user32.NewProc("LoadImageW")
+	send := user32.NewProc("SendMessageW")
+	var icons [2]uintptr
+	for index, size := range []uintptr{16, 32} {
+		icon, _, _ := load.Call(0, uintptr(unsafe.Pointer(name)), 1, size, size, 0x0010)
+		if icon != 0 {
+			send.Call(hwnd, 0x0080, uintptr(index), icon) // WM_SETICON
+			icons[index] = icon
+		}
+	}
+	return func() {
+		destroy := user32.NewProc("DestroyIcon")
+		for _, icon := range icons {
+			if icon != 0 {
+				destroy.Call(icon)
+			}
+		}
+	}
+}
+
+//go:embed assets/ihatetool.ico
+var windowIcon []byte
 
 func webViewProfile() (string, error) {
 	localData, err := os.UserCacheDir()
