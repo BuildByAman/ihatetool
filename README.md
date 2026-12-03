@@ -17,7 +17,7 @@ Use Node.js 22.12 or later and Python 3. Run `npx wrangler dev` from the reposit
 
 Activate `ihatetool.site` as a Cloudflare zone in your account. Run `npx wrangler login` and then `npx wrangler deploy` from the repository root. Wrangler serves `dist/` and binds the production hostname using `wrangler.jsonc`.
 
-The Windows ZIPs are release artifacts. To offer direct downloads, place `ihatetool-windows-x64.zip` and `ihatetool-windows-arm64.zip` under `dist/downloads/`, then run `python scripts/build-pages.py` before deploying. The Windows page is usable without a ZIP and explains where to build it. See [the Windows build and Store guide](desktop/README.md).
+Windows distribution uses an MSIX package submitted through Microsoft Partner Center. The Store listing supplies the install screen, and Windows Settings supplies the uninstall confirmation. See [the Windows build and Store guide](desktop/README.md).
 
 Check `/all-tools/`, `/privacy/`, `/robots.txt`, `/llms.txt` and `/sitemap.xml` after deployment. The sitemap uses `https://ihatetool.site` as the canonical origin.
 

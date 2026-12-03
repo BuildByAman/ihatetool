@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"syscall"
 	"time"
 	"unsafe"
@@ -40,7 +41,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	profile, err := os.UserCacheDir()
+	profile, err := webViewProfile()
 	if err != nil {
 		return err
 	}
@@ -61,7 +62,7 @@ func run() error {
 	defer server.Close()
 
 	window := webview.NewWithOptions(webview.WebViewOptions{
-		DataPath:      filepath.Join(profile, "AmanBlaze", "ihatetool", "WebView2"),
+		DataPath:      profile,
 		AutoFocus:     true,
 		WindowOptions: webview.WindowOptions{Title: "ihatetool", Width: 1200, Height: 800, Center: true},
 	})
@@ -75,6 +76,36 @@ func run() error {
 	window.Navigate("http://" + localAddress + "/")
 	window.Run()
 	return nil
+}
+
+func webViewProfile() (string, error) {
+	localData, err := os.UserCacheDir()
+	if err != nil {
+		return "", err
+	}
+	const (
+		insufficientBuffer = 122
+		noPackage          = 15700
+	)
+	getFamily := syscall.NewLazyDLL("kernel32.dll").NewProc("GetCurrentPackageFamilyName")
+	var length uint32
+	result, _, _ := getFamily.Call(uintptr(unsafe.Pointer(&length)), 0)
+	if result == noPackage {
+		return filepath.Join(localData, "AmanBlaze", "ihatetool", "WebView2"), nil
+	}
+	if result != insufficientBuffer || length == 0 {
+		return "", fmt.Errorf("read Windows package identity: %w", syscall.Errno(result))
+	}
+	name := make([]uint16, length)
+	result, _, _ = getFamily.Call(uintptr(unsafe.Pointer(&length)), uintptr(unsafe.Pointer(&name[0])))
+	if result != 0 {
+		return "", fmt.Errorf("read Windows package family: %w", syscall.Errno(result))
+	}
+	family := syscall.UTF16ToString(name)
+	if family == "" || strings.ContainsAny(family, "/\\:") {
+		return "", errors.New("Windows returned an invalid package family name")
+	}
+	return filepath.Join(localData, "Packages", family, "LocalState", "WebView2"), nil
 }
 
 func showError(err error) {

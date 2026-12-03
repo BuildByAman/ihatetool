@@ -1,5 +1,4 @@
 """Generate the original editorial pages and shared metadata."""
-import argparse
 from html import escape
 from pathlib import Path
 import json
@@ -32,7 +31,7 @@ pages = {
 <h2>Network requests</h2>
 <p>Opening the website sends ordinary page and asset requests to its hosting provider. The provider may process request details, such as your IP address, to deliver and protect the service. Optional Google Analytics and Microsoft Clarity are disabled until configured and allowed by you. If enabled, they run on the website’s information pages only. Tool workspaces, input files and text entered into tools are excluded. If you ask a tool to fetch a URL or send an API request, the destination receives that request and any details you supply. Donation and social links open third-party services under their own policies.</p>
 <h2>Data on this device</h2>
-<p>Preferences, favorites and recent activity can be saved in browser storage. If you enable keeping copies of recent files, those copies remain on this device. Use <a href="/settings/">Settings</a> to change retention or clear app data. Your browser can also delete site storage. The Windows edition uses its own WebView2 profile. Its uninstaller offers a separate option to remove those settings and saved data.</p>
+<p>Preferences, favorites and recent activity can be saved in browser storage. If you enable keeping copies of recent files, those copies remain on this device. Use <a href="/settings/">Settings</a> to change retention or clear app data. Your browser can also delete site storage. The Windows edition uses its own WebView2 profile. For Microsoft Store installs, Windows manages removal of the app and its package-local data.</p>
 <h2>Analytics preferences</h2>
 <button type="button" data-analytics-settings hidden>Change analytics preference</button>
 <p>If analytics is active, you can change your choice here.</p>
@@ -53,18 +52,14 @@ pages = {
     ),
     'windows': (
         'ihatetool for Windows',
-        'Download ihatetool for Windows, install it per user, or remove the app and its settings.',
+        'Install ihatetool from Microsoft Store and remove it from Windows Settings.',
         '''
-<p>The Windows app includes the tool files and runs them locally with Microsoft Edge WebView2.</p>
-<ul>
-{windows_downloads}
-</ul>
-<h2>Install</h2>
-<p>Extract the ZIP and run <strong>Install.cmd</strong> from the extracted folder. This installs ihatetool for your Windows user and adds it to the Start menu and Installed apps. Windows needs the Edge WebView2 Evergreen Runtime. These downloads are unsigned. The release is not listed in Microsoft Store yet.</p>
-<h2>Uninstall</h2>
-<p>Close ihatetool, then open Windows Settings, choose Apps and Installed apps, and uninstall ihatetool. You can also use the ihatetool uninstaller in the Start menu. The uninstaller lets you choose whether to remove the app’s saved preferences and history.</p>
-<h2>Run without installing</h2>
-<p>After extracting the ZIP, open <strong>ihatetool.exe</strong> directly to use the portable build.</p>''',
+<p>ihatetool bundles its tools and uses Microsoft Edge WebView2 to display the app.</p>
+<p>The Microsoft Store listing is pending.</p>
+<h2>Install from Microsoft Store</h2>
+<p>Once the listing is available, open it in Microsoft Store and select <strong>Get</strong> or <strong>Install</strong>. Microsoft Store displays the installation progress and offers <strong>Open</strong> when the app is ready.</p>
+<h2>Uninstall from Windows</h2>
+<p>Close ihatetool. In Windows 11, open <strong>Settings &gt; Apps &gt; Installed apps</strong>, find ihatetool, and select <strong>Uninstall</strong>. Confirm using the Windows prompt. On Windows 10, use <strong>Settings &gt; Apps &gt; Apps &amp; features</strong>.</p>''',
     ),
 }
 navigation = '<a href="/">Home</a><a href="/all-tools/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="/windows/">Windows</a>'
@@ -113,21 +108,7 @@ def render(title, description, body, url):
 </html>
 '''
 
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--source-only', action='store_true', help='omit links to generated Windows archives')
-args = parser.parse_args()
-
 for slug, (title, description, body) in pages.items():
-    if slug == 'windows':
-        links = []
-        for arch, label in (('x64', 'x64'), ('arm64', 'ARM64')):
-            name = f'ihatetool-windows-{arch}.zip'
-            if not args.source_only and (dist / 'downloads' / name).is_file():
-                links.append(f'<li><a href="/downloads/{name}">Download Windows {label}</a></li>')
-        if links:
-            body = body.replace('{windows_downloads}', '\n'.join(links))
-        else:
-            body = body.replace('<ul>\n{windows_downloads}\n</ul>', '<p>Build a Windows release from the repository to obtain an installer ZIP.</p>')
     folder = dist / slug
     folder.mkdir(exist_ok=True)
     (folder / 'index.html').write_text(render(title, description, body, f'{origin}/{slug}/'))
