@@ -1,5 +1,6 @@
 plugins {
     id("com.android.application")
+    id("dev.flutter.flutter-gradle-plugin")
 }
 
 val websiteDist = providers.gradleProperty("websiteDist")
@@ -23,8 +24,8 @@ android {
         applicationId = "site.ihatetool.ihatetool"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "2.0.0"
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
     }
 
     compileOptions {
@@ -34,14 +35,18 @@ android {
 
     buildTypes {
         release {
+            isMinifyEnabled = false
+            isShrinkResources = false
             if (providers.gradleProperty("previewSigning").orNull == "true") {
                 signingConfig = signingConfigs.getByName("debug")
             }
         }
     }
 
-    sourceSets.getByName("main").assets.directories.add(websiteAssets.get().asFile.absolutePath)
+    sourceSets.getByName("main").assets.srcDir(websiteAssets.get().asFile)
 }
+
+flutter { source = "../.." }
 
 tasks.named("preBuild") { dependsOn(stageWebsite) }
 

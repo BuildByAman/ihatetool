@@ -1,0 +1,10 @@
+name: ihatetool
+description: An iOS-inspired Flutter app for the bundled ihatetool website.
+publish_to: none
+version: 3.0.0+3
+environment:
+  sdk: ">=3.11.0 <4.0.0"
+dependencies:
+  cupertino_icons: 1.0.8
+  flutter:
+    sdk: flutter

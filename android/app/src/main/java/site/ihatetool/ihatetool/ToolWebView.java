@@ -32,6 +32,7 @@ final class ToolWebView extends WebView {
         super(activity);
         this.activity = activity;
         this.dark = dark;
+        setBackgroundColor(dark ? 0xff000000 : 0xfff2f5fa);
         getSettings().setJavaScriptEnabled(true);
         getSettings().setDomStorageEnabled(true);
         getSettings().setAllowFileAccess(false);
@@ -160,6 +161,16 @@ final class ToolWebView extends WebView {
                   + 'main button,main input:not([type=file]),main textarea{border-radius:12px}'
                   + 'main :focus-visible{outline:2px solid #5e71da;outline-offset:2px}';
                 document.head.append(style);
+                if (location.pathname.startsWith('/tools/')) {
+                  const header = '#main header:has(> a:first-child + div + div + span + button)';
+                  const clean = document.createElement('style');
+                  clean.textContent = header + '{display:flex;height:auto;min-height:0;padding:0;gap:0}'
+                    + header + ' > :not(div:nth-child(3)){display:none!important}'
+                    + header + ' > div:nth-child(3){display:flex;flex-wrap:wrap;gap:.35rem;margin:0;width:100%;padding:.3rem .55rem;justify-content:flex-end}'
+                    + header + ' > div:nth-child(3):empty{display:none}'
+                    + header + ':not(:has(>div:nth-child(3)>*)){display:none}';
+                  document.head.append(clean);
+                }
               };
               if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply, {once:true});
               else apply();
