@@ -79,7 +79,7 @@ directory.mkdir(exist_ok=True)
 <meta property="og:image" content="{origin}/og.png">
 <script type="application/ld+json">{schema}</script>
 <title>All tools | ihatetool</title>
-</head>
+<link rel="stylesheet" href="/language.css"><script src="/language-codes.js" defer></script><script src="/language.js" defer></script></head>
 <body>
 <header><a href="/">ihatetool</a><nav aria-label="Site"><a href="/about/">About</a><a href="/windows/">Windows</a><a href="/sitemap.xml">XML sitemap</a></nav></header>
 <main>

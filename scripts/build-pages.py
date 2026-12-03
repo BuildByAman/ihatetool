@@ -30,6 +30,8 @@ pages = {
 <p>Files selected for local processing and text entered in local tools are handled in your browser or desktop app. The site has no account or file-upload service for those tools.</p>
 <h2>Network requests</h2>
 <p>Opening the website sends ordinary page and asset requests to its hosting provider. The provider may process request details, such as your IP address, to deliver and protect the service. Optional Google Analytics and Microsoft Clarity are disabled until configured and allowed by you. If enabled, they run on the website’s information pages only. Tool workspaces, input files and text entered into tools are excluded. If you ask a tool to fetch a URL or send an API request, the destination receives that request and any details you supply. Donation and social links open third-party services under their own policies.</p>
+<h2>Interface translation</h2>
+<p>When you select a different language, public interface phrases can be sent to the site’s translation Worker. Your tool inputs, files and generated results are excluded.</p>
 <h2>Data on this device</h2>
 <p>Preferences, favorites and recent activity can be saved in browser storage. If you enable keeping copies of recent files, those copies remain on this device. Use <a href="/settings/">Settings</a> to change retention or clear app data. Your browser can also delete site storage. The Windows edition uses its own WebView2 profile. For Microsoft Store installs, Windows manages removal of the app and its package-local data.</p>
 <h2>Analytics preferences</h2>
@@ -100,7 +102,7 @@ def render(title, description, body, url):
 <link rel="stylesheet" href="/info.css">
 <script type="application/ld+json">{schema}</script>
 <title>{escape(title)} | ihatetool</title>
-</head>
+<link rel="stylesheet" href="/language.css"><script src="/language-codes.js" defer></script><script src="/language.js" defer></script></head>
 <body class="info-page">
 <header><a class="wordmark" href="/">ihatetool</a><nav aria-label="Site">{navigation}</nav></header>
 <main id="main"><h1>{escape(title)}</h1>{body}</main>

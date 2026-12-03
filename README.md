@@ -21,6 +21,12 @@ Windows distribution uses an MSIX package submitted through Microsoft Partner Ce
 
 Check `/all-tools/`, `/privacy/`, `/robots.txt`, `/llms.txt` and `/sitemap.xml` after deployment. The sitemap uses `https://ihatetool.site` as the canonical origin.
 
+## Language switcher
+
+The header defaults to English and remembers the selected language. Translated website copy and tool interface labels are served by the Cloudflare Workers AI binding in `wrangler.jsonc`. The model supports 100 languages. The client and Worker use a generated list of public interface phrases, and the Worker rejects other input. Tool data stays out of the translation path. English remains available if the service is offline. The offline Windows app includes only the bundled Hindi, Spanish and French menu translations.
+
+Run `python scripts/build-language-catalog.py` after updating website copy or tool bundles. Run `node checks/check-language-worker.mjs` and `node checks/check-language.cjs` to test the Worker and browser flow. Enable Workers AI on the target Cloudflare account before deploying. Inference uses that account’s Workers AI quota.
+
 ## Analytics
 
 Set `googleMeasurementId` and `clarityProjectId` in `dist/analytics-config.js` when you have IDs. Empty values disable the corresponding providers. Analytics loads only after consent on the production About, Contact, Privacy and Windows pages. It stays off in tool workspaces and the desktop app. Visitors can change their preference on the Privacy page. Configure provider-side masking and verify events on the deployed site before enabling collection.
