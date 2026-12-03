@@ -17,11 +17,32 @@
   let scanQueued = false;
   let catalog;
 
+  const offline = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+    && location.port === '43761';
+  const pageRoots = new Set([
+    'about', 'all-tools', 'business', 'contact', 'data', 'design', 'developer',
+    'favorites', 'files', 'images', 'media', 'pdf', 'privacy', 'recent', 'security',
+    'settings', 'social', 'text', 'tools', 'utilities', 'windows',
+  ]);
+
+  function splitPath(pathname) {
+    const [, prefix, ...parts] = pathname.split('/');
+    return codes.has(prefix)
+      ? { language: prefix, path: '/' + parts.join('/') }
+      : { language: null, path: pathname };
+  }
+
   function readLanguage() {
+    if (!offline) return splitPath(location.pathname).language || 'en';
     try {
       const saved = localStorage.getItem(languageKey);
       return codes.has(saved) ? saved : 'en';
     } catch { return 'en'; }
+  }
+
+  function localizedPath(code, pathname) {
+    const { path } = splitPath(pathname);
+    return '/' + code + (path.endsWith('/') ? path : path + '/');
   }
 
   const display = new Intl.DisplayNames(['en'], { type: 'language' });
@@ -55,7 +76,7 @@
 
   function translateableRoots() {
     const main = document.getElementById('main') || document.querySelector('main');
-    const route = location.pathname;
+    const route = splitPath(location.pathname).path;
     const roots = [...document.querySelectorAll('aside[data-language-nav], aside[aria-label="Main navigation"], body > header:not(.language-header), nav[aria-label="Primary"], dialog[aria-label="Browse tools"]')];
     if (!main) return roots;
     if (route.startsWith('/tools/')) {
@@ -65,7 +86,7 @@
     if (/^\/(recent|favorites)\/?$/.test(route)) return [...roots, ...main.querySelectorAll('h1')];
     if (route === '/') {
       const publicSections = [...main.querySelectorAll('.workspace-dashboard > section')]
-        .filter(section => !['Your workspace', 'Jellykit', 'ihatetool'].includes(section.getAttribute('aria-label')));
+        .filter(section => !['Your workspace', 'ihatetool'].includes(section.getAttribute('aria-label')));
       return [...roots, ...publicSections, ...main.querySelectorAll('h1, h2, h3, .workspace-file-drop button, .workspace-search, footer')];
     }
     return [...roots, main];
@@ -166,8 +187,13 @@
     apply.textContent = ui[code]?.Apply || 'Apply';
     status.textContent = '';
     cache.clear();
-    if (fromClick) {
+    if (fromClick && offline) {
       try { localStorage.setItem(languageKey, code); } catch {}
+    } else if (fromClick) {
+      const path = localizedPath(code, location.pathname);
+      if (path !== location.pathname) {
+        history.replaceState(history.state, '', path + location.search + location.hash);
+      }
     }
     // Prior outstanding requests cannot write text after a language switch.
     if (attempt === generation) queueScan();
@@ -176,6 +202,31 @@
   const desktopNav = document.querySelector('aside[aria-label="Main navigation"]');
   if (desktopNav) desktopNav.dataset.languageNav = '';
   apply.addEventListener('click', () => choose(select.value, true));
+  window.addEventListener('popstate', () => {
+    const language = readLanguage();
+    select.value = language;
+    if (language !== active) choose(language, false);
+  });
+
+  // A full page navigation keeps the static export's client router on its original paths.
+  window.addEventListener('click', event => {
+    if (offline || event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.('a[href]');
+    if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    if (link.getAttribute('href').startsWith('#')) return;
+
+    const current = splitPath(location.pathname);
+    const target = new URL(link.href, location.href);
+    const destination = splitPath(target.pathname);
+    if (!current.language || target.origin !== location.origin || destination.language) return;
+    if (destination.path !== '/' && !pageRoots.has(destination.path.split('/')[1])) return;
+    if (destination.path.split('/').some(segment => segment.includes('.'))) return;
+    target.pathname = localizedPath(current.language, destination.path);
+    event.preventDefault();
+    event.stopPropagation();
+    location.assign(target);
+  }, true);
   new MutationObserver(records => {
     if (!toolbar.isConnected) document.body.append(toolbar);
     if (active !== 'en' && records.some(record => {
