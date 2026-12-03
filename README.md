@@ -48,3 +48,4 @@ Browser checks need Playwright and Chromium. Install Playwright with `npm instal
 ## Support
 
 Report reproducible issues to [aman@ihatetool.site](mailto:aman@ihatetool.site). Include the tool URL, browser or Windows version, and a short sample with sensitive details removed.
+
