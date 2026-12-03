@@ -1,239 +1,231 @@
 (() => {
   'use strict';
 
-  const languageKey = 'ihatetool-language';
+  const names = { en: 'English', zh: '简体中文', ja: '日本語' };
+  const labels = { en: 'Language', zh: '语言', ja: '言語' };
   const codes = new Set(window.ihatetoolLanguageCodes);
-  const ui = {
-    hi: {'Home':'होम','All tools':'सभी टूल','Settings':'सेटिंग्स','Recent':'हाल के','Favorites':'पसंदीदा','Contact':'संपर्क','Privacy':'गोपनीयता','About':'परिचय','Windows':'विंडोज़','Search tools':'टूल खोजें','Language':'भाषा','Apply':'लागू करें','Quick actions':'त्वरित कार्रवाइयाँ','Browse':'ब्राउज़ करें','Open a file':'फ़ाइल खोलें'},
-    es: {'Home':'Inicio','All tools':'Todas las herramientas','Settings':'Configuración','Recent':'Recientes','Favorites':'Favoritos','Contact':'Contacto','Privacy':'Privacidad','About':'Acerca de','Windows':'Windows','Search tools':'Buscar herramientas','Language':'Idioma','Apply':'Aplicar','Quick actions':'Acciones rápidas','Browse':'Explorar','Open a file':'Abrir un archivo'},
-    fr: {'Home':'Accueil','All tools':'Tous les outils','Settings':'Paramètres','Recent':'Récents','Favorites':'Favoris','Contact':'Contact','Privacy':'Confidentialité','About':'À propos','Windows':'Windows','Search tools':'Rechercher des outils','Language':'Langue','Apply':'Appliquer','Quick actions':'Actions rapides','Browse':'Parcourir','Open a file':'Ouvrir un fichier'},
-  };
-  const textOriginal = new WeakMap();
-  const cache = new Map();
-  let active = 'en';
-  let generation = 0;
-  let scanTimer;
-  let scanRunning = false;
-  let scanQueued = false;
-  let catalog;
-
-  const offline = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-    && location.port === '43761';
-  const pageRoots = new Set([
+  const internal = new Set([
     'about', 'all-tools', 'business', 'contact', 'data', 'design', 'developer',
     'favorites', 'files', 'images', 'media', 'pdf', 'privacy', 'recent', 'security',
     'settings', 'social', 'text', 'tools', 'utilities', 'windows',
   ]);
+  const local = location.hostname === 'appassets.androidplatform.net' ||
+    (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && location.port === '43761');
+  const excluded = 'script, style, noscript, svg, code, pre, kbd, samp, textarea, output, [contenteditable], [translate="no"], [data-user-content], [aria-live], [role="status"]';
+  const textChanges = new WeakMap();
+  const attributeChanges = new WeakMap();
+  const translations = new Map();
+  const textAttributes = ['aria-label', 'title', 'placeholder', 'alt'];
+  const narrow = matchMedia('(max-width: 767px)');
+  const originalTitle = document.title;
+  const descriptions = [...document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[property="og:title"],meta[name="twitter:description"],meta[name="twitter:title"]')]
+    .map(element => [element, element.content]);
+  let active, timer, generation = 0;
+  let dictionary = {};
+  let paintedLocale = false;
+  let header;
+  const layoutObserver = new ResizeObserver(positionMenu);
 
-  function splitPath(pathname) {
-    const [, prefix, ...parts] = pathname.split('/');
-    return codes.has(prefix)
-      ? { language: prefix, path: '/' + parts.join('/') }
-      : { language: null, path: pathname };
+  function positionMenu() {
+    const bounds = header?.getBoundingClientRect();
+    menu.style.top = Math.max(4, (bounds?.top || 0) + 6) + 'px';
+    menu.style.left = Math.max(0, (bounds?.right || document.documentElement.clientWidth) - 48) + 'px';
   }
 
-  function readLanguage() {
-    if (!offline) return splitPath(location.pathname).language || 'en';
-    try {
-      const saved = localStorage.getItem(languageKey);
-      return codes.has(saved) ? saved : 'en';
-    } catch { return 'en'; }
+  function split(pathname) {
+    const [, first, ...rest] = pathname.split('/');
+    return codes.has(first) ? [first, '/' + rest.join('/')] : [null, pathname];
   }
 
   function localizedPath(code, pathname) {
-    const { path } = splitPath(pathname);
+    const [, path] = split(pathname);
     return '/' + code + (path.endsWith('/') ? path : path + '/');
   }
 
-  const display = new Intl.DisplayNames(['en'], { type: 'language' });
-  const toolbar = document.createElement('header');
-  toolbar.className = 'language-header';
-  toolbar.setAttribute('aria-label', 'Page language');
-  toolbar.setAttribute('translate', 'no');
-  const label = document.createElement('label');
-  label.textContent = 'Language';
-  label.htmlFor = 'ihatetool-language';
-  const select = document.createElement('select');
-  select.id = label.htmlFor;
-  const ordered = [...codes].filter(code => code !== 'en').sort((a, b) => display.of(a).localeCompare(display.of(b), 'en'));
-  for (const code of ['en', ...ordered]) {
-    const option = document.createElement('option');
-    option.value = code;
-    option.textContent = display.of(code);
-    option.lang = 'en';
-    select.append(option);
+  function routeTarget(href, code) {
+    const url = new URL(href, location.href);
+    const [, path] = split(url.pathname);
+    if (url.origin !== location.origin || (path !== '/' && !internal.has(path.split('/')[1]))) return null;
+    if (path.split('/').some(segment => segment.includes('.'))) return null;
+    url.pathname = localizedPath(code, path);
+    return url;
   }
-  select.value = readLanguage();
-  const apply = document.createElement('button');
-  apply.type = 'button';
-  apply.textContent = 'Apply';
-  const status = document.createElement('span');
-  status.setAttribute('role', 'status');
-  status.className = 'language-status';
-  toolbar.append(status, label, select, apply);
-  document.body.append(toolbar);
-  document.documentElement.classList.add('has-language-header');
 
-  function translateableRoots() {
-    const main = document.getElementById('main') || document.querySelector('main');
-    const route = splitPath(location.pathname).path;
-    const roots = [...document.querySelectorAll('aside[data-language-nav], aside[aria-label="Main navigation"], body > header:not(.language-header), nav[aria-label="Primary"], dialog[aria-label="Browse tools"]')];
-    if (!main) return roots;
-    if (route.startsWith('/tools/')) {
-      const controls = main.querySelectorAll('button, label, legend, [role="tab"], [role="menuitem"]');
-      return [...roots, ...main.querySelectorAll('h1, nav[aria-label="Breadcrumb"], section[data-cat]'), ...controls];
+  const menu = document.createElement('details');
+  menu.className = 'language-header locale-menu';
+  menu.translate = false;
+  const toggle = document.createElement('summary');
+  toggle.className = 'locale-toggle';
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.setAttribute('viewBox', '0 0 24 24');
+  icon.setAttribute('aria-hidden', 'true');
+  for (const d of ['M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z', 'M2 12h20', 'M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z']) {
+    const line = document.createElementNS(icon.namespaceURI, 'path');
+    line.setAttribute('d', d);
+    icon.append(line);
+  }
+  toggle.append(icon);
+  menu.append(toggle);
+  const options = document.createElement('div');
+  options.className = 'locale-options';
+  const choices = Object.entries(names).map(([code, name]) => {
+    const link = document.createElement('a');
+    link.textContent = name;
+    link.lang = code;
+    link.hreflang = code;
+    link.addEventListener('click', event => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      menu.open = false;
+      const url = new URL(link.href);
+      if (url.href !== location.href) history.replaceState(history.state, '', url);
+      choose(code);
+      toggle.focus();
+    });
+    options.append(link);
+    return [code, link];
+  });
+  menu.append(options);
+
+  function mount() {
+    if (local) return;
+    const [, route] = split(location.pathname);
+    const main = document.getElementById('main');
+    const toolHeader = route.startsWith('/tools/') ? main?.querySelector('header') : null;
+    const infoHeader = document.querySelector('.info-header, body > header:not(.language-header)');
+    const mobileHeader = document.querySelector('header[class*="md:hidden"] > a[href="/"]')?.parentElement;
+    const railHeader = document.querySelector('aside[class*="sidebar-width"] > div:first-child');
+    const target = toolHeader || infoHeader || (narrow.matches ? mobileHeader : railHeader);
+    if (!menu.isConnected) document.body.append(menu);
+    if (header !== target) {
+      layoutObserver.disconnect();
+      header = target;
+      if (header) layoutObserver.observe(header);
     }
-    if (/^\/(recent|favorites)\/?$/.test(route)) return [...roots, ...main.querySelectorAll('h1')];
-    if (route === '/') {
-      const publicSections = [...main.querySelectorAll('.workspace-dashboard > section')]
-        .filter(section => !['Your workspace', 'ihatetool'].includes(section.getAttribute('aria-label')));
-      return [...roots, ...publicSections, ...main.querySelectorAll('h1, h2, h3, .workspace-file-drop button, .workspace-search, footer')];
+    positionMenu();
+    for (const [code, link] of choices) {
+      const url = new URL(location.href);
+      url.pathname = localizedPath(code, url.pathname);
+      if (link.href !== url.href) link.href = url.href;
     }
-    return [...roots, main];
   }
 
-  function outsideUserData(node) {
-    const parent = node.parentElement;
-    return parent && !parent.closest('script,style,noscript,select,input,textarea,output,pre,code,[contenteditable],[translate="no"],[data-analytics-settings],.language-header');
+  function translation(value) {
+    const trimmed = value.trim();
+    if (!trimmed || !Object.hasOwn(dictionary, trimmed)) return value;
+    return value.replace(trimmed, dictionary[trimmed]);
   }
 
-  function collect() {
-    const found = new Set();
-    for (const root of translateableRoots()) {
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-      while (walker.nextNode()) {
-        const node = walker.currentNode;
-        if (outsideUserData(node) && /\p{L}/u.test(node.data) && node.data.trim().length <= 1500) found.add(node);
+  function attribute(element, name) {
+    const value = element.getAttribute(name);
+    if (!value || (name === 'title' && element.matches('abbr'))) return;
+    const known = attributeChanges.get(element) || {};
+    const source = known[name]?.painted === value ? known[name].source : value;
+    const painted = translation(source);
+    if (value !== painted) {
+      known[name] = { source, painted };
+      attributeChanges.set(element, known);
+      element.setAttribute(name, painted);
+    }
+  }
+
+  function paint() {
+    mount();
+    if (local || (active === 'en' && !paintedLocale)) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: node => node.parentElement?.closest(excluded) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+    });
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const value = node.data;
+      const known = textChanges.get(node);
+      const source = known?.painted === value ? known.source : value;
+      const painted = translation(source);
+      if (value !== painted) {
+        textChanges.set(node, { source, painted });
+        node.data = painted;
       }
     }
-    return found;
-  }
-
-  function original(node) {
-    const last = textOriginal.get(node);
-    if (last && (node.data === last.applied || node.data === last.source)) return last.source;
-    textOriginal.set(node, { source: node.data, applied: node.data });
-    return node.data;
-  }
-
-  async function translateText(source) {
-    if (active === 'en') return source;
-    const value = source.trim();
-    if (!value || /^(https?:\/\/|mailto:|ihatetool$)/i.test(value) || /@\S+\.\S+/.test(value)) return source;
-    const fallback = ui[active]?.[value];
-    if (fallback) return source.replace(value, fallback);
-    if (!catalog) {
-      catalog = fetch('/language-catalog.json').then(response => {
-        if (!response.ok) throw new Error('Translation catalog unavailable');
-        return response.json();
-      }).then(phrases => new Set(phrases)).catch(() => new Set());
+    for (const element of document.querySelectorAll(textAttributes.map(name => '[' + name + ']').join(','))) {
+      if (!element.closest(excluded)) for (const name of textAttributes) attribute(element, name);
     }
-    const language = active;
-    if (!(await catalog).has(value) || active !== language) return source;
-    const key = language + '\0' + value;
-    if (!cache.has(key)) {
-      cache.set(key, fetch('/api/language', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language, text: value }),
-      }).then(async response => {
-        if (response.status === 400) return value;
-        if (!response.ok) throw new Error('Translation unavailable');
-        const result = await response.json();
-        return typeof result.text === 'string' ? result.text : value;
-      }).catch(() => {
-        if (active === language) status.textContent = 'Some translations are unavailable. Select Apply to retry.';
-        return value;
-      }));
-    }
-    return source.replace(value, await cache.get(key));
+    document.title = translation(originalTitle);
+    for (const [element, value] of descriptions) element.content = translation(value);
+    paintedLocale = active !== 'en';
   }
 
-  async function scan() {
-    if (scanRunning) { scanQueued = true; return; }
-    scanRunning = true;
-    try {
-      const attempt = generation;
-      const nodes = [...collect()];
-      for (let offset = 0; offset < nodes.length && attempt === generation; offset += 8) {
-        await Promise.all(nodes.slice(offset, offset + 8).map(async node => {
-          const source = original(node);
-          const before = node.data;
-          const applied = await translateText(source);
-          if (attempt !== generation || !node.isConnected || node.data !== before) return;
-          textOriginal.set(node, { source, applied });
-          if (before !== applied) node.data = applied;
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(paint, 70);
+  }
+
+  async function choose(code) {
+    const current = ++generation;
+    active = code;
+    document.documentElement.lang = code === 'zh' ? 'zh-Hans' : code;
+    toggle.setAttribute('aria-label', labels[code]);
+    toggle.title = labels[code];
+    for (const [choice, link] of choices) {
+      if (choice === code) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+    dictionary = {};
+    if (code !== 'en') {
+      if (!translations.has(code)) {
+        translations.set(code, fetch('/locales/' + code + '.json').then(response => {
+          if (!response.ok) throw new Error('Bundled translation unavailable');
+          return response.json();
+        }).catch(() => {
+          translations.delete(code);
+          return {};
         }));
       }
-    } finally {
-      scanRunning = false;
-      if (scanQueued) {
-        scanQueued = false;
-        queueScan();
-      }
+      const loaded = await translations.get(code);
+      if (current !== generation) return;
+      dictionary = loaded;
     }
+    schedule();
   }
 
-  function queueScan() {
-    clearTimeout(scanTimer);
-    scanTimer = setTimeout(scan, 120);
-  }
-
-  async function choose(code, fromClick) {
-    const attempt = ++generation;
-    active = code;
-    document.documentElement.lang = code;
-    label.textContent = ui[code]?.Language || 'Language';
-    apply.textContent = ui[code]?.Apply || 'Apply';
-    status.textContent = '';
-    cache.clear();
-    if (fromClick && offline) {
-      try { localStorage.setItem(languageKey, code); } catch {}
-    } else if (fromClick) {
-      const path = localizedPath(code, location.pathname);
-      if (path !== location.pathname) {
-        history.replaceState(history.state, '', path + location.search + location.hash);
+  function init() {
+    if (local) return;
+    mount();
+    choose(split(location.pathname)[0] || 'en');
+    narrow.addEventListener('change', mount);
+    window.addEventListener('resize', positionMenu);
+    window.addEventListener('scroll', positionMenu, { passive: true });
+    window.addEventListener('popstate', () => choose(split(location.pathname)[0] || 'en'));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        toggle.focus();
       }
-    }
-    // Prior outstanding requests cannot write text after a language switch.
-    if (attempt === generation) queueScan();
+    });
+    window.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!menu.contains(event.target)) menu.open = false;
+      const link = event.target.closest?.('a[href]');
+      const [locale] = split(location.pathname);
+      if (!locale || !link || menu.contains(link) || link.hasAttribute('download') ||
+          (link.target && link.target !== '_self') || link.getAttribute('href').startsWith('#')) return;
+      const destination = routeTarget(link.href, locale);
+      if (!destination || split(new URL(link.href).pathname)[0]) return;
+      event.preventDefault();
+      event.stopPropagation();
+      location.assign(destination);
+    }, true);
+    new MutationObserver(records => {
+      if (!menu.isConnected || records.some(record => {
+        if (menu.contains(record.target)) return false;
+        if (record.type === 'characterData') return textChanges.get(record.target)?.painted !== record.target.data;
+        if (record.type === 'attributes') return attributeChanges.get(record.target)?.[record.attributeName]?.painted !== record.target.getAttribute(record.attributeName);
+        return record.target !== document.title;
+      })) schedule();
+    }).observe(document.body, {
+      subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: textAttributes,
+    });
   }
 
-  const desktopNav = document.querySelector('aside[aria-label="Main navigation"]');
-  if (desktopNav) desktopNav.dataset.languageNav = '';
-  apply.addEventListener('click', () => choose(select.value, true));
-  window.addEventListener('popstate', () => {
-    const language = readLanguage();
-    select.value = language;
-    if (language !== active) choose(language, false);
-  });
-
-  // A full page navigation keeps the static export's client router on its original paths.
-  window.addEventListener('click', event => {
-    if (offline || event.defaultPrevented || event.button !== 0 || event.metaKey ||
-        event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest?.('a[href]');
-    if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
-    if (link.getAttribute('href').startsWith('#')) return;
-
-    const current = splitPath(location.pathname);
-    const target = new URL(link.href, location.href);
-    const destination = splitPath(target.pathname);
-    if (!current.language || target.origin !== location.origin || destination.language) return;
-    if (destination.path !== '/' && !pageRoots.has(destination.path.split('/')[1])) return;
-    if (destination.path.split('/').some(segment => segment.includes('.'))) return;
-    target.pathname = localizedPath(current.language, destination.path);
-    event.preventDefault();
-    event.stopPropagation();
-    location.assign(target);
-  }, true);
-  new MutationObserver(records => {
-    if (!toolbar.isConnected) document.body.append(toolbar);
-    if (active !== 'en' && records.some(record => {
-      if (toolbar.contains(record.target)) return false;
-      const known = textOriginal.get(record.target);
-      return record.type === 'childList' || known?.applied !== record.target.data;
-    })) queueScan();
-  }).observe(document.body, { subtree: true, childList: true, characterData: true });
-  if (select.value !== 'en') choose(select.value, false);
+  if (document.readyState === 'complete') init();
+  else window.addEventListener('load', init, { once: true });
 })();

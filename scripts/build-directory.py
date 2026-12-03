@@ -71,7 +71,9 @@ directory.mkdir(exist_ok=True)
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="{origin}/all-tools/">
 <link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/info.css">
 <link rel="stylesheet" href="/all-tools/directory.css">
+<script src="/info-theme.js" defer></script>
 <script src="/all-tools/directory.js" defer></script>
 <meta name="description" content="Browse {total} ihatetool tools for images, PDFs, files, data and more. Filter by category or search by tool name.">
 <meta property="og:title" content="All tools | ihatetool">
@@ -80,9 +82,16 @@ directory.mkdir(exist_ok=True)
 <script type="application/ld+json">{schema}</script>
 <title>All tools | ihatetool</title>
 <link rel="stylesheet" href="/language.css"><script src="/language-codes.js" defer></script><script src="/language.js" defer></script></head>
-<body>
-<header><a href="/">ihatetool</a><nav aria-label="Site"><a href="/about/">About</a><a href="/windows/">Windows</a><a href="/sitemap.xml">XML sitemap</a></nav></header>
-<main>
+<body class="info-page directory-page">
+<a class="info-skip" href="#main">Skip to content</a>
+<aside class="info-rail"><a class="wordmark" href="/"><img src="/logo.png" alt="">ihatetool</a><nav aria-label="Site"><a href="/">Home</a><a href="/all-tools/" aria-current="page">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="/windows/">Windows</a></nav></aside>
+<div class="info-shell">
+<header class="info-header">
+  <a class="wordmark" href="/"><img src="/logo.png" alt="">ihatetool</a>
+  <div class="info-breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>All tools</span></div>
+  <details class="info-mobile-nav"><summary>Browse</summary><nav aria-label="Site"><a href="/">Home</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="/windows/">Windows</a></nav></details>
+</header>
+<main id="main">
 <h1>All tools</h1>
 <div class="filters" hidden>
 <label>Search by name<input type="search" id="query" placeholder="e.g. Merge PDF"></label>
@@ -90,7 +99,9 @@ directory.mkdir(exist_ok=True)
 </div>
 <p id="results" role="status">{total} tools</p>
 <div id="catalog">{''.join(entries)}</div>
+<p><a href="/sitemap.xml">XML sitemap</a></p>
 </main>
+</div>
 </body>
 </html>
 ''')

@@ -13,7 +13,10 @@ const mime = {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.IHATETOOL_CHROMIUM || '/usr/bin/chromium', headless: true });
   try {
-    const context = await browser.newContext();
+    const mobileWidth = Number(process.env.IHATETOOL_MOBILE_WIDTH || 0);
+    const context = await browser.newContext(mobileWidth ? {
+      viewport: { width: mobileWidth, height: 800 }, isMobile: true, hasTouch: true,
+    } : {});
     // Block worker registration in the virtual test origin without injecting
     // Playwright's service worker shim into sandboxed tool preview frames.
     await context.addInitScript(() => {
@@ -59,6 +62,16 @@ const mime = {
           if (!response?.ok()) throw new Error(`HTTP ${response?.status()}`);
           await page.locator('#main header h1').first().waitFor({ timeout: 10000 });
           await page.getByText('Loading tool…', { exact: false }).waitFor({ state: 'hidden', timeout: 15000 });
+          if (mobileWidth) {
+            const header = page.locator('#main header:has(> a:first-child + div + div + span + button)');
+            await header.waitFor({ timeout: 10000 });
+            const outside = await header.locator('button:visible, a:visible, summary:visible').evaluateAll(nodes =>
+              nodes.filter(node => {
+                const bounds = node.getBoundingClientRect();
+                return bounds.left < -1 || bounds.right > innerWidth + 1;
+              }).map(node => node.textContent.trim() || node.getAttribute('aria-label')));
+            if (outside.length) throw new Error('Header controls outside viewport: ' + outside.join(', '));
+          }
           if (errors.length) throw new Error(errors.join('; '));
         } catch (error) {
           console.error(`${tool}: ${error.message}`);

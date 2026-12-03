@@ -31,7 +31,7 @@ pages = {
 <h2>Network requests</h2>
 <p>Opening the website sends ordinary page and asset requests to its hosting provider. The provider may process request details, such as your IP address, to deliver and protect the service. Optional Google Analytics and Microsoft Clarity are disabled until configured and allowed by you. If enabled, they run on the website’s information pages only. Tool workspaces, input files and text entered into tools are excluded. If you ask a tool to fetch a URL or send an API request, the destination receives that request and any details you supply. Donation and social links open third-party services under their own policies.</p>
 <h2>Interface translation</h2>
-<p>When you select a different language, public interface phrases can be sent to the site’s translation Worker. Your tool inputs, files and generated results are excluded.</p>
+<p>English, Simplified Chinese and Japanese interface text is bundled with the website. Switching languages loads the selected dictionary from this site. Tool inputs and files are never sent to a translation service.</p>
 <h2>Data on this device</h2>
 <p>Preferences, favorites and recent activity can be saved in browser storage. If you enable keeping copies of recent files, those copies remain on this device. Use <a href="/settings/">Settings</a> to change retention or clear app data. Your browser can also delete site storage. The Windows edition uses its own WebView2 profile. For Microsoft Store installs, Windows manages removal of the app and its package-local data.</p>
 <h2>Analytics preferences</h2>
@@ -67,6 +67,8 @@ pages = {
 navigation = '<a href="/">Home</a><a href="/all-tools/">All tools</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="/windows/">Windows</a>'
 
 def render(title, description, body, url):
+    active = url.removesuffix('/')
+    links = navigation.replace(f'href="/{active.split("/")[-1]}/"', f'href="/{active.split("/")[-1]}/" aria-current="page"')
     schema = json.dumps({
         '@context': 'https://schema.org', '@type': 'WebPage',
         'name': title, 'description': description, 'url': url,
@@ -100,12 +102,21 @@ def render(title, description, body, url):
 <script src="/analytics-config.js" defer></script>
 <script src="/analytics.js" defer></script>
 <link rel="stylesheet" href="/info.css">
+<script src="/info-theme.js" defer></script>
 <script type="application/ld+json">{schema}</script>
 <title>{escape(title)} | ihatetool</title>
 <link rel="stylesheet" href="/language.css"><script src="/language-codes.js" defer></script><script src="/language.js" defer></script></head>
 <body class="info-page">
-<header><a class="wordmark" href="/">ihatetool</a><nav aria-label="Site">{navigation}</nav></header>
-<main id="main"><h1>{escape(title)}</h1>{body}</main>
+<a class="info-skip" href="#main">Skip to content</a>
+<aside class="info-rail"><a class="wordmark" href="/"><img src="/logo.png" alt="">ihatetool</a><nav aria-label="Site">{links}</nav></aside>
+<div class="info-shell">
+  <header class="info-header">
+    <a class="wordmark" href="/"><img src="/logo.png" alt="">ihatetool</a>
+    <div class="info-breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>{escape(title)}</span></div>
+    <details class="info-mobile-nav"><summary>Browse</summary><nav aria-label="Site">{links}</nav></details>
+  </header>
+  <main id="main"><article class="info-article"><h1>{escape(title)}</h1>{body}</article></main>
+</div>
 </body>
 </html>
 '''
