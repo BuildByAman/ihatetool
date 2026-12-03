@@ -1,0 +1,13 @@
+.wrangler/
+node_modules/
+
+# Distribution outputs and local deployment state
+.openai/
+dist/downloads/
+desktop/bundle.zip
+desktop/*.exe
+desktop/*.msix
+__pycache__/
+*.tmp
+.env
+.env.*

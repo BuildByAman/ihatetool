@@ -1,0 +1,146 @@
+const { chromium } = require('playwright');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+
+const dist = path.resolve(__dirname, '../dist');
+const origin = 'https://replica.test';
+const mime = {
+  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
+  '.css': 'text/css', '.txt': 'text/plain', '.svg': 'image/svg+xml',
+  '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg',
+};
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.IHATETOOL_CHROMIUM || '/usr/bin/chromium', headless: true });
+  try {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    await context.route('**/*', async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin !== origin) return route.abort();
+      const item = path.join(dist, url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');
+      try {
+        await route.fulfill({ body: await fs.readFile(item), contentType: mime[path.extname(item)] || 'application/octet-stream' });
+      } catch {
+        await route.fulfill({ status: 404 });
+      }
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', message => {
+      if (message.type() === 'error' && /hydration|Content Security Policy/.test(message.text())) errors.push(message.text());
+    });
+    for (const width of [320, 393, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(origin, { waitUntil: 'networkidle' });
+      assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(0, 0, 0)');
+      assert.equal(await page.locator('#main').evaluate(el => {
+        const bounds = el.getBoundingClientRect();
+        return bounds.left >= 0 && bounds.right <= innerWidth + 1 && bounds.bottom <= innerHeight + 1;
+      }), true);
+      const hero = page.locator('.workspace-dashboard section[aria-label=ihatetool]');
+      const drop = hero.locator(':scope > .workspace-file-drop');
+      await drop.waitFor();
+      const cta = page.getByRole('button', { name: 'Search tools', exact: true });
+      const sponsors = page.locator('.workspace-sponsors');
+      assert.equal(await sponsors.innerText(), 'Sponsors');
+      assert.equal(await sponsors.locator('a,img').count(), 0);
+      assert.equal(await hero.locator('a[data-support-link]').getAttribute('href'), 'https://buymeacoffee.com/amangautam');
+      const overflow = await page.locator('body').evaluate(el => el.scrollWidth > innerWidth);
+      assert.equal(overflow, false, String(width));
+      const columns = await hero.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+      assert.equal(columns, width >= 1024 ? 2 : 1);
+      if (width === 393 || width === 1440) {
+        await cta.click();
+        await page.getByRole('dialog').waitFor({ timeout: 5000 });
+        await page.keyboard.press('Escape');
+      }
+      console.log(width + 'px passed');
+    }
+    await page.setViewportSize({ width: 393, height: 852 });
+    await page.goto(origin + '/data/', { waitUntil: 'networkidle' });
+    await page.getByRole('textbox', { name: 'Filter Data tools' }).fill('JSON Formatter');
+    await page.getByRole('link', { name: /JSON Formatter/ }).first().waitFor();
+    assert.equal(await page.locator('body').evaluate(el => el.scrollWidth > innerWidth), false);
+    await page.goto(origin + '/tools/json-formatter/', { waitUntil: 'networkidle' });
+    const input = page.getByRole('textbox', { name: 'JSON input' });
+    await input.fill('{"name":"Aman","ready":true}');
+    await page.getByRole('button', { name: 'Details' }).click();
+    await page.getByRole('button', { name: 'Beautify' }).click({ timeout: 8000 });
+    await page.waitForFunction(() => {
+      const input = document.querySelector('textarea[aria-label="JSON input"]');
+      return input?.value.includes('"ready": true') && input.value.split(String.fromCharCode(10)).length > 2;
+    }, null, { timeout: 8000 });
+    console.log('Mobile category filtering and JSON Formatter passed');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(origin, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Search tools', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Search tools' }).waitFor();
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog', { name: 'Search tools' }).waitFor({ state: 'hidden' });
+    const sidebar = page.getByRole('complementary', { name: 'Main navigation' });
+    await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click({ timeout: 10000 });
+    await sidebar.getByRole('button', { name: 'Expand sidebar' }).waitFor({ timeout: 10000 });
+    await sidebar.getByRole('link', { name: 'All tools' }).click();
+    await page.waitForURL(origin + '/all-tools/');
+    assert.equal(await page.locator('#catalog a').count(), 546);
+    await page.getByRole('searchbox', { name: 'Search by name' }).fill('JSON Formatter');
+    await page.getByRole('combobox', { name: 'Category' }).selectOption('data');
+    await page.getByRole('link', { name: 'JSON Formatter', exact: true }).waitFor();
+    assert.equal(await page.locator('#catalog a:visible').count(), 1);
+    await page.setViewportSize({ width: 393, height: 852 });
+    await page.goto(origin, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Browse', exact: true }).click();
+    const drawer = page.getByRole('dialog', { name: 'Browse tools' });
+    await drawer.getByRole('link', { name: 'All tools' }).click();
+    await page.waitForURL(origin + '/all-tools/');
+    assert.equal(await page.locator('body').evaluate(el => el.scrollWidth > innerWidth), false);
+    console.log('Desktop rail, mobile browse drawer, and directory filters passed');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(origin + '/tools/word-counter/');
+    await page.getByRole('textbox', { name: 'Text to analyze' }).fill('one two three');
+    const stats = page.getByRole('complementary', { name: 'Statistics' });
+    await stats.getByRole('heading', { name: 'Counts' }).waitFor();
+    await page.waitForFunction(() => /words\s*3/i.test(document.querySelector('aside[aria-label="Statistics"]')?.innerText || ''));
+
+    await page.goto(origin + '/tools/image-resize/');
+    await page.locator('input[type=file]').first().setInputFiles(path.join(dist, 'logo.png'));
+    const width = page.getByRole('spinbutton', { name: 'Width' });
+    await page.waitForFunction(() => [...document.querySelectorAll('input')].some(el => el.value === '512'));
+    await page.getByRole('button', { name: '50%', exact: true }).click();
+    assert.equal(await width.inputValue(), '256');
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download', exact: true }).click(),
+    ]);
+    const resized = await fs.readFile(await download.path());
+    assert.equal(resized.toString('ascii', 12, 16), 'IHDR');
+    assert.equal(resized.readUInt32BE(16), 256);
+    assert.equal(resized.readUInt32BE(20), 256);
+    console.log('Word Counter and Image Resizer file export passed');
+    for (const [width, height] of [[1024, 600], [1280, 720], [1920, 1080]]) {
+      await page.setViewportSize({ width, height });
+      for (const route of ['/', '/data/', '/tools/json-formatter/']) {
+        await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
+        const boxes = await page.locator('#main').evaluate(el => {
+          const b = el.getBoundingClientRect();
+          return { right: b.right, bottom: b.bottom, document: document.documentElement.scrollWidth };
+        });
+        assert.ok(boxes.right <= width + 1 && boxes.bottom <= height + 1 && boxes.document <= width + 1, `${route} overflow at ${width}×${height}`);
+      }
+    }
+    console.log('Desktop viewport bounds passed at 1024×600, 1280×720 and 1920×1080');
+
+    await page.goto(origin, { waitUntil: 'networkidle' });
+    await page.locator('.workspace-dashboard').getByRole('link', { name: 'Contact', exact: true }).first().click();
+    await page.getByRole('heading', { name: 'Report a bug' }).waitFor();
+    for (const [route, heading] of [['about', 'About ihatetool'], ['privacy', 'Privacy'], ['windows', 'ihatetool for Windows']]) {
+      await page.goto(origin + '/' + route + '/');
+      await page.getByRole('heading', { name: heading, exact: true }).waitFor();
+    }
+    console.log('Contact navigation and standalone About, Privacy, and Windows pages passed');
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

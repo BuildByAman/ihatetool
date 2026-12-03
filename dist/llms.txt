@@ -1,0 +1,17 @@
+# ihatetool
+
+> ihatetool offers 546 browser tools for images, PDFs, text, files, data, code, design, media and everyday calculations.
+
+File-processing tools run in the browser. Tools that explicitly fetch remote URLs require internet access.
+
+## Tool discovery
+
+- [All tools](https://ihatetool.site/all-tools/): Searchable directory with 12 categories.
+- [XML sitemap](https://ihatetool.site/sitemap.xml): Canonical URLs for all 546 tool pages.
+
+## Documentation
+
+- [Privacy](https://ihatetool.site/privacy/): Local processing and storage practices.
+- [Contact](https://ihatetool.site/contact/): Support and feedback.
+- [About](https://ihatetool.site/about/): Project purpose and local processing.
+- [Windows](https://ihatetool.site/windows/): Downloads, installation and removal.

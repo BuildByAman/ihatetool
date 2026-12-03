@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /favorites/
+Disallow: /recent/
+Disallow: /settings/
+Disallow: /downloads/
+Sitemap: https://ihatetool.site/sitemap.xml

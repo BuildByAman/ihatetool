@@ -1,0 +1,28 @@
+const query = document.querySelector('#query');
+const category = document.querySelector('#category');
+const results = document.querySelector('#results');
+const groups = [...document.querySelectorAll('[data-category]')].map(group => ({
+  group,
+  rows: [...group.querySelectorAll('li')].map(row => ({ row, name: row.textContent.toLowerCase() })),
+}));
+
+function filter() {
+  const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = 0;
+  for (const { group, rows } of groups) {
+    let matches = 0;
+    const categoryMatches = !category.value || category.value === group.dataset.category;
+    for (const { row, name } of rows) {
+      row.hidden = !categoryMatches || !terms.every(term => name.includes(term));
+      if (!row.hidden) matches++;
+    }
+    group.hidden = matches === 0;
+    shown += matches;
+  }
+  results.textContent = shown === 0 ? 'No tools match your search' : `${shown} ${shown === 1 ? 'tool' : 'tools'}`;
+}
+
+document.querySelector('.filters').hidden = false;
+query.addEventListener('input', filter);
+category.addEventListener('change', filter);
+filter();

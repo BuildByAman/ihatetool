@@ -1,0 +1,25 @@
+.analytics-panel {
+  position: fixed;
+  z-index: 250;
+  bottom: max(.75rem, env(safe-area-inset-bottom));
+  right: .75rem;
+  width: min(29rem, calc(100% - 1.5rem));
+  padding: 1rem;
+  border: 1px solid #555;
+  border-radius: 8px;
+  background: #111;
+  color: #fff;
+  font: 15px/1.4 system-ui,sans-serif;
+  box-shadow: 0 6px 28px #0008;
+}
+.analytics-panel p { margin: 0 0 .6rem; }
+.analytics-panel button, [data-analytics-settings] {
+  border: 1px solid #888;
+  border-radius: 6px;
+  padding: .45rem .7rem;
+  margin-inline-end: .55rem;
+  background: #181818;
+  color: #fff;
+  cursor: pointer;
+}
+.analytics-panel button:focus-visible, [data-analytics-settings]:focus-visible { outline: 2px solid #a9c6ff; outline-offset: 2px; }
