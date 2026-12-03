@@ -38,3 +38,20 @@ Use the ARM64 executable with `-Architecture arm64` for the second package.
 No Store package has been submitted.
 
 [MSIX upload requirements](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/upload-app-packages) and [MakeAppx documentation](https://learn.microsoft.com/en-us/windows/msix/package/create-app-package-with-makeappx-tool).
+
+## Verify file workflows
+
+From the repository root, generate the bundle with `python desktop/build-bundle.py`. Then run the asset-server tests from `desktop/`:
+
+```powershell
+go test ./...
+$env:IHATETOOL_DESKTOP_BROWSER_TEST = '1'
+go test -run TestDesktopBundleBrowser -count=1 -v
+$env:IHATETOOL_DESKTOP_BROWSER_TEST = 'catalog'
+go test -run TestDesktopBundleBrowser -count=1 -v
+Remove-Item Env:IHATETOOL_DESKTOP_BROWSER_TEST
+```
+
+The opt-in tests require Playwright and Chromium. On Windows, set `IHATETOOL_CHROMIUM` to a Chromium executable path. They serve the exact ZIP embedded by the Windows build through the app's loopback asset handler. The workflow suite verifies JSON editing, opening PDF files via a picker, saving a merged PDF, and downloading a resized PNG at the requested dimensions. Catalog mode verifies that every tool can start from the desktop bundle.
+
+For the Store release, repeat file picker, drag and drop, editing, Save As, and cancel actions in the signed MSIX on Windows. Confirm the exported files open and retain their contents outside the app. The Chromium suite does not exercise Windows or WebView2 system dialogs. File selection for local tools does not upload files to a server.

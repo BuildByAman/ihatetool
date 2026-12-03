@@ -3,7 +3,8 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 
 const dist = path.resolve(__dirname, '../dist');
-const origin = 'https://replica.test';
+const loopback = process.env.IHATETOOL_LOOPBACK_URL;
+const origin = loopback || 'https://replica.test';
 const mime = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.css': 'text/css', '.txt': 'text/plain', '.svg': 'image/svg+xml',
@@ -24,6 +25,7 @@ const mime = {
     await context.route('**/*', async (route) => {
       const url = new URL(route.request().url());
       if (url.origin !== origin) return route.abort();
+      if (loopback) return route.continue();
       const item = path.join(dist, url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');
       try {
         if (!assetCache.has(item)) assetCache.set(item, fs.readFile(item));
@@ -45,7 +47,7 @@ const mime = {
       let errors = [];
       page.on('pageerror', error => errors.push(error.stack || error.message));
       page.on('response', response => {
-        if (response.status() >= 400 && /^https:\/\/replica\.test\/(?:_next\/static|vendor)\//.test(response.url())) {
+        if (response.status() >= 400 && response.url().startsWith(origin + '/') && /^\/(?:_next\/static|vendor)\//.test(new URL(response.url()).pathname)) {
           errors.push(`${response.status()} ${new URL(response.url()).pathname}`);
         }
       });

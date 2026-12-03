@@ -4,12 +4,32 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 
 const dist = path.resolve(__dirname, '../dist');
-const origin = 'https://replica.test';
+const loopback = process.env.IHATETOOL_LOOPBACK_URL;
+const origin = loopback || 'https://replica.test';
 const mime = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.css': 'text/css', '.txt': 'text/plain', '.svg': 'image/svg+xml',
   '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg',
 };
+function samplePdf() {
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << >> >>',
+  ];
+  let document = '%PDF-1.4\n';
+  const offsets = [];
+  objects.forEach((object, i) => {
+    offsets.push(document.length);
+    document += `${i + 1} 0 obj\n${object}\nendobj\n`;
+  });
+  const xref = document.length;
+  document += 'xref\n0 4\n0000000000 65535 f \n';
+  for (const offset of offsets) document += `${String(offset).padStart(10, '0')} 00000 n \n`;
+  document += `trailer\n<< /Root 1 0 R /Size 4 >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(document, 'ascii');
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.IHATETOOL_CHROMIUM || '/usr/bin/chromium', headless: true });
   try {
@@ -17,6 +37,7 @@ const mime = {
     await context.route('**/*', async (route) => {
       const url = new URL(route.request().url());
       if (url.origin !== origin) return route.abort();
+      if (loopback) return route.continue();
       const item = path.join(dist, url.pathname, url.pathname.endsWith('/') ? 'index.html' : '');
       try {
         await route.fulfill({ body: await fs.readFile(item), contentType: mime[path.extname(item)] || 'application/octet-stream' });
@@ -118,6 +139,22 @@ const mime = {
     assert.equal(resized.readUInt32BE(16), 256);
     assert.equal(resized.readUInt32BE(20), 256);
     console.log('Word Counter and Image Resizer file export passed');
+    await page.goto(origin + '/tools/pdf-merge/');
+    const chooserPromise = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Add PDFs', exact: true }).first().click();
+    const chooser = await chooserPromise;
+    await chooser.setFiles(['one.pdf', 'two.pdf'].map(name => ({
+      name, mimeType: 'application/pdf', buffer: samplePdf(),
+    })));
+    await page.getByText(/Output: 2 pages/).waitFor();
+    const [mergedFile] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Merge 2 files', exact: true }).click(),
+    ]);
+    const merged = await fs.readFile(await mergedFile.path());
+    assert.equal(merged.toString('ascii', 0, 5), '%PDF-');
+    assert.ok(merged.length > samplePdf().length);
+    console.log('PDF file picker, two-file merge, and downloadable PDF passed');
     for (const [width, height] of [[1024, 600], [1280, 720], [1920, 1080]]) {
       await page.setViewportSize({ width, height });
       for (const route of ['/', '/data/', '/tools/json-formatter/']) {
