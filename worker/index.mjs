@@ -1,3 +1,6 @@
+import { visitorResponse } from './visitors.mjs';
+export { VisitorCounter } from './visitors.mjs';
+
 const languages = new Set(['en', 'zh', 'ja']);
 
 async function servePage(request, env, url) {
@@ -26,4 +29,12 @@ async function servePage(request, env, url) {
   return new Response(response.body, { status: response.status, headers });
 }
 
-export default { fetch: (request, env) => servePage(request, env, new URL(request.url)) };
+export default {
+  fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/visitors' || url.pathname === '/api/visitors/') {
+      return visitorResponse(request, env, url);
+    }
+    return servePage(request, env, url);
+  },
+};

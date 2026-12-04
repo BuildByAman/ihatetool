@@ -38,6 +38,12 @@ Set `googleMeasurementId` and `clarityProjectId` in `dist/analytics-config.js` w
 
 The homepage has a Microsoft Store mark. Add the real listing URL when the Store submission is published.
 
+## Live visitor total
+
+The homepage badge refreshes every 15 seconds while visible. The first new browser contributes one visit. The SQLite-backed Worker Durable Object deduplicates the random browser ID across pages and reloads. Browsers count separately across devices or after clearing site storage.
+
+To add a verified historical total, set the Worker variable `VISITOR_BASELINE` to a nonnegative integer from the GA4 **Total users** report for the period ending before the live counter starts. Historical totals are aggregate-only, so returning historical visitors cannot be deduplicated against the new browser IDs. The first Worker deployment creates the counter storage using the migration declared in Wrangler.
+
 ## Verification
 
 ```sh

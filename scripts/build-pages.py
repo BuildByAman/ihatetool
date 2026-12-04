@@ -36,6 +36,7 @@ pages = {
 <p>English, Simplified Chinese and Japanese interface text is bundled with the website. Switching languages loads the selected dictionary from this site. Tool inputs and files are never sent to a translation service.</p>
 <h2>Data on this device</h2>
 <p>Preferences, favorites and recent activity can be saved in browser storage. If you enable keeping copies of recent files, those copies remain on this device. Use <a href="/settings/">Settings</a> to change retention or clear app data. Your browser can also delete site storage. The Windows edition uses its own WebView2 profile. For Microsoft Store installs, Windows manages removal of the app and its package-local data.</p>
+<p>The public visitor counter uses a random identifier stored in your browser to avoid counting repeat visits from that browser.</p>
 <h2>Analytics preferences</h2>
 <button type="button" data-analytics-settings hidden>Change analytics preference</button>
 <p>If analytics is active, you can change your choice here.</p>

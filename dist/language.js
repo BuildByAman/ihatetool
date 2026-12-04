@@ -189,6 +189,11 @@
 
   function init() {
     if (local) return;
+    if (location.origin === 'https://ihatetool.site' || location.hostname.endsWith('.workers.dev')) {
+      const visitors = document.createElement('script');
+      visitors.src = '/visitor-counter.js';
+      document.head.append(visitors);
+    }
     if (location.origin === 'https://ihatetool.site' &&
         !document.querySelector('script[src="/analytics.js"]')) {
       const config = document.createElement('script');

@@ -20,8 +20,36 @@
       "/zh",
       "/zh/*",
       "/ja",
-      "/ja/*"
+      "/ja/*",
+      "/api/visitors",
+      "/api/visitors/"
     ]
   },
-  "main": "worker/index.mjs"
+  "main": "worker/index.mjs",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "VISITOR_COUNTER",
+        "class_name": "VisitorCounter"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "visitor-counter-v1",
+      "new_sqlite_classes": [
+        "VisitorCounter"
+      ]
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "VISITOR_WRITE_LIMIT",
+      "namespace_id": "1002",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
+    }
+  ]
 }

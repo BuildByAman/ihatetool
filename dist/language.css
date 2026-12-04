@@ -64,3 +64,19 @@ aside[class*="sidebar-width"] nav li[data-cat] > div > button {
 }
 
 aside .rail-index, dialog .mobile-tools-index { display: none !important; }
+
+#main .workspace-dashboard .visitor-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .45rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: .8rem 0 0;
+  padding: .28rem .65rem;
+  border: 1px solid var(--line-mid);
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font: 600 .86rem/1.4 system-ui, sans-serif;
+}
+.visitor-count strong { color: var(--ink); font-variant-numeric: tabular-nums; }
