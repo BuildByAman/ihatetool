@@ -30,9 +30,10 @@ const path = require('node:path');
     });
     const page = await context.newPage();
     await page.goto('https://ihatetool.site/privacy/', { waitUntil: 'networkidle' });
-    assert.deepEqual(requests, []);
-    await page.getByRole('button', { name: 'Decline' }).click();
-    assert.deepEqual(requests, []);
+    assert.deepEqual(requests.sort(), ['www.clarity.ms', 'www.googletagmanager.com']);
+    assert.equal(await page.locator('.analytics-panel').count(), 0);
+    assert.equal(await page.evaluate(() => window.dataLayer[0][2].analytics_storage), 'denied');
+    assert.equal(await page.evaluate(() => window.clarity.q[0][1].analytics_Storage), 'denied');
     await page.getByRole('button', { name: 'Change analytics preference' }).click();
     await page.getByRole('button', { name: 'Allow analytics' }).click();
     await page.waitForFunction(() => !!window.gtag && !!window.clarity);
@@ -42,9 +43,11 @@ const path = require('node:path');
     await page.getByRole('button', { name: 'Decline' }).click();
     await page.waitForLoadState('networkidle');
     assert.equal(await page.evaluate(() => localStorage.getItem('ihatetool-analytics-consent')), 'decline');
+    await page.goto('https://ihatetool.site/contact/', { waitUntil: 'networkidle' });
+    assert.equal(requests.length, 2);
     await page.goto('https://ihatetool.site/tools/json-formatter/');
     assert.equal(requests.length, 2);
-    console.log('Analytics consent, revocation and tool exclusion passed with mocked vendors.');
+    console.log('Automatic analytics, storage preferences, opt-out and tool exclusion passed with mocked vendors.');
   } finally {
     await browser.close();
   }

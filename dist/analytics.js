@@ -27,6 +27,12 @@
       window.dataLayer = window.dataLayer || [];
       function gtag() { window.dataLayer.push(arguments); }
       window.gtag = gtag;
+      gtag('consent', 'default', {
+        analytics_storage: choice === 'allow' ? 'granted' : 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
       gtag('js', new Date());
       gtag('config', google, {
         send_page_view: false,
@@ -38,7 +44,7 @@
     }
     if (clarity) {
       window.clarity = function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
-      window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+      window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: choice === 'allow' ? 'granted' : 'denied' });
       load('https://www.clarity.ms/tag/' + encodeURIComponent(clarity));
     }
   }
@@ -62,7 +68,13 @@
       button.addEventListener('click', () => {
         save(value);
         panel.remove();
-        if (value === 'allow') start();
+        if (value === 'allow') {
+          if (!started) start();
+          else {
+            if (google) window.gtag('consent', 'update', { analytics_storage: 'granted' });
+            if (clarity) window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+          }
+        }
         else if (started) {
           if (google) window['ga-disable-' + google] = true;
           if (clarity) window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' });
@@ -76,7 +88,7 @@
     panel.querySelector('button').focus();
   }
 
-  if (choice === 'allow') start();
+  if (choice !== 'decline') start();
   const settings = document.querySelector('[data-analytics-settings]');
   if (settings) {
     settings.hidden = false;
@@ -86,5 +98,4 @@
       else showOptions();
     });
   }
-  if (!choice) showOptions();
 })();
