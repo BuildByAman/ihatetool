@@ -70,7 +70,7 @@ directory.mkdir(exist_ok=True)
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms; img-src 'self' data: https://*.google-analytics.com https://*.clarity.ms; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="canonical" href="{origin}/all-tools/">
 <link rel="icon" href="/icon.svg">
 {assets()}

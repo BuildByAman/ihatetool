@@ -189,6 +189,17 @@
 
   function init() {
     if (local) return;
+    if (location.origin === 'https://ihatetool.site' &&
+        !document.querySelector('script[src="/analytics.js"]')) {
+      const config = document.createElement('script');
+      config.src = '/analytics-config.js';
+      config.addEventListener('load', () => {
+        const script = document.createElement('script');
+        script.src = '/analytics.js';
+        document.head.append(script);
+      }, { once: true });
+      document.head.append(config);
+    }
     mount();
     choose(split(location.pathname)[0] || 'en');
     narrow.addEventListener('change', mount);

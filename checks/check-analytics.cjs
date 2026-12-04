@@ -32,22 +32,28 @@ const path = require('node:path');
     await page.goto('https://ihatetool.site/privacy/', { waitUntil: 'networkidle' });
     assert.deepEqual(requests.sort(), ['www.clarity.ms', 'www.googletagmanager.com']);
     assert.equal(await page.locator('.analytics-panel').count(), 0);
-    assert.equal(await page.evaluate(() => window.dataLayer[0][2].analytics_storage), 'denied');
-    assert.equal(await page.evaluate(() => window.clarity.q[0][1].analytics_Storage), 'denied');
-    await page.getByRole('button', { name: 'Change analytics preference' }).click();
-    await page.getByRole('button', { name: 'Allow analytics' }).click();
-    await page.waitForFunction(() => !!window.gtag && !!window.clarity);
-    await page.waitForLoadState('networkidle');
-    assert.deepEqual(requests.sort(), ['www.clarity.ms', 'www.googletagmanager.com']);
+    assert.equal(await page.evaluate(() => window.dataLayer[0][2].analytics_storage), 'granted');
+    assert.equal(await page.evaluate(() => window.clarity.q[0][1].analytics_Storage), 'granted');
+    for (const route of ['/', '/all-tools/', '/pdf/', '/tools/json-formatter/']) {
+      await page.goto('https://ihatetool.site' + route, { waitUntil: 'networkidle' });
+      assert.equal(await page.locator('.analytics-panel').count(), 0);
+      assert.equal(await page.locator('body').getAttribute('data-clarity-mask'), 'true');
+      assert.deepEqual(await page.evaluate(() => Array.from(window.dataLayer.find(entry => entry[1] === 'page_view'))[2].page_location), 'https://ihatetool.site' + route);
+    }
+    await page.evaluate(() => history.pushState({}, '', '/tools/pdf-merge/?draft=private'));
+    assert.equal(await page.evaluate(() => Array.from(window.dataLayer.filter(entry => entry[1] === 'page_view').at(-1))[2].page_location), 'https://ihatetool.site/tools/pdf-merge/');
+    await page.goto('https://ihatetool.site/privacy/', { waitUntil: 'networkidle' });
+    const startedRequests = requests.length;
     await page.getByRole('button', { name: 'Change analytics preference' }).click();
     await page.getByRole('button', { name: 'Decline' }).click();
     await page.waitForLoadState('networkidle');
     assert.equal(await page.evaluate(() => localStorage.getItem('ihatetool-analytics-consent')), 'decline');
-    await page.goto('https://ihatetool.site/contact/', { waitUntil: 'networkidle' });
-    assert.equal(requests.length, 2);
-    await page.goto('https://ihatetool.site/tools/json-formatter/');
-    assert.equal(requests.length, 2);
-    console.log('Automatic analytics, storage preferences, opt-out and tool exclusion passed with mocked vendors.');
+    for (const route of ['/contact/', '/tools/json-formatter/']) {
+      await page.goto('https://ihatetool.site' + route, { waitUntil: 'networkidle' });
+      assert.equal(await page.evaluate(() => Boolean(window.gtag || window.clarity)), false);
+    }
+    assert.equal(requests.length, startedRequests);
+    console.log('Site-wide analytics, default storage, masking, navigation and opt-out passed with mocked vendors.');
   } finally {
     await browser.close();
   }

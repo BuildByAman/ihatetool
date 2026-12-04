@@ -34,7 +34,7 @@ Use `python scripts/build-language-catalog.py` to extract public source phrases 
 
 ## Analytics
 
-Set `googleMeasurementId` and `clarityProjectId` in `dist/analytics-config.js` when you have IDs. Empty values disable the corresponding providers. Analytics loads automatically on the production About, Contact, Privacy and Windows pages. Analytics storage stays disabled until explicitly allowed. Saved opt-outs are respected. It stays off in tool workspaces and the desktop app. Visitors can change their preference on the Privacy page. Configure provider-side masking and verify events on the deployed site before enabling collection.
+Set `googleMeasurementId` and `clarityProjectId` in `dist/analytics-config.js` when you have IDs. Empty values disable the corresponding providers. Analytics and analytics storage are enabled by default across the production website. Saved opt-outs are respected, and analytics stays off in the desktop app. Clarity masks page content. Visitors can change their preference on the Privacy page. Configure provider-side masking and verify events on the deployed site before enabling collection.
 
 The homepage has a Microsoft Store mark. Add the real listing URL when the Store submission is published.
 

@@ -1,8 +1,7 @@
 (() => {
   'use strict';
 
-  const allowedPages = new Set(['/about/', '/contact/', '/privacy/', '/windows/']);
-  if (location.origin !== 'https://ihatetool.site' || !allowedPages.has(location.pathname)) return;
+  if (location.origin !== 'https://ihatetool.site') return;
   const config = window.ihatetoolAnalytics || {};
   const google = /^G-[A-Z0-9]{6,20}$/.test(config.googleMeasurementId) ? config.googleMeasurementId : '';
   const clarity = /^[a-z0-9]{5,24}$/i.test(config.clarityProjectId) ? config.clarityProjectId : '';
@@ -28,7 +27,7 @@
       function gtag() { window.dataLayer.push(arguments); }
       window.gtag = gtag;
       gtag('consent', 'default', {
-        analytics_storage: choice === 'allow' ? 'granted' : 'denied',
+        analytics_storage: 'granted',
         ad_storage: 'denied',
         ad_user_data: 'denied',
         ad_personalization: 'denied',
@@ -39,12 +38,33 @@
         allow_google_signals: false,
         allow_ad_personalization_signals: false,
       });
-      gtag('event', 'page_view', { page_location: location.origin + location.pathname });
+      let previous = '';
+      function pageView() {
+        const current = location.origin + location.pathname;
+        if (current === previous) return;
+        gtag('set', { page_location: current, page_referrer: previous, page_title: 'ihatetool' });
+        gtag('event', 'page_view', { page_location: current, page_referrer: previous, page_title: 'ihatetool' });
+        previous = current;
+      }
+      pageView();
+      if (window.navigation) window.navigation.addEventListener('currententrychange', pageView);
+      else {
+        for (const key of ['pushState', 'replaceState']) {
+          const change = history[key];
+          history[key] = function (...args) {
+            const result = change.apply(this, args);
+            pageView();
+            return result;
+          };
+        }
+        window.addEventListener('popstate', pageView);
+      }
       load('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(google));
     }
     if (clarity) {
+      document.body.setAttribute('data-clarity-mask', 'true');
       window.clarity = function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
-      window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: choice === 'allow' ? 'granted' : 'denied' });
+      window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
       load('https://www.clarity.ms/tag/' + encodeURIComponent(clarity));
     }
   }
@@ -59,7 +79,7 @@
     panel.className = 'analytics-panel';
     panel.setAttribute('aria-label', 'Optional analytics');
     const description = document.createElement('p');
-    description.textContent = 'Allow optional analytics on public information pages? Tool workspaces are excluded.';
+    description.textContent = 'Choose whether to allow website analytics.';
     panel.append(description);
     const makeButton = (label, value) => {
       const button = document.createElement('button');
