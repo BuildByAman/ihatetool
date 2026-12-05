@@ -54,7 +54,7 @@ function samplePdf() {
     for (const width of [320, 393, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(origin, { waitUntil: 'networkidle' });
-      assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(0, 0, 0)');
+      assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(247, 245, 240)');
       assert.equal(await page.locator('#main').evaluate(el => {
         const bounds = el.getBoundingClientRect();
         return bounds.left >= 0 && bounds.right <= innerWidth + 1 && bounds.bottom <= innerHeight + 1;

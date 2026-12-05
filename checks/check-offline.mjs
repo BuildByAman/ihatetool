@@ -17,7 +17,7 @@ vm.runInNewContext(await readFile(new URL('../dist/sw.js', import.meta.url), 'ut
   Response,
   caches: {
     open: async () => cache,
-    keys: async () => ['ihatetool-static-v2', 'ihatetool-static-v4', 'ihatetool-static-v5', 'different-app', 'jelly' + 'kit-replica-static-v3'],
+    keys: async () => ['ihatetool-static-v2', 'ihatetool-static-v4', 'ihatetool-static-v5', 'ihatetool-static-v6', 'different-app', 'jelly' + 'kit-replica-static-v3'],
     delete: async (key) => deleted.push(key),
   },
   self: {
@@ -32,7 +32,7 @@ vm.runInNewContext(await readFile(new URL('../dist/sw.js', import.meta.url), 'ut
 });
 
 await new Promise((resolve) => handlers.get('activate')({ waitUntil: (work) => resolve(work) }));
-assert.deepEqual(deleted, ['ihatetool-static-v2', 'ihatetool-static-v4', 'jelly' + 'kit-replica-static-v3']);
+assert.deepEqual(deleted, ['ihatetool-static-v2', 'ihatetool-static-v4', 'ihatetool-static-v5', 'jelly' + 'kit-replica-static-v3']);
 
 function dispatch(path, mode = 'cors', method = 'GET') {
   let result;

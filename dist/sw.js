@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'ihatetool-static-';
-const CACHE_NAME = CACHE_PREFIX + 'v5';
+const CACHE_NAME = CACHE_PREFIX + 'v6';
 const LEGACY_CACHE = 'jelly' + 'kit-replica-static-';
 const ASSET_PREFIXES = ['/_next/static/', '/vendor/'];
 
