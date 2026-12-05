@@ -80,3 +80,6 @@ aside .rail-index, dialog .mobile-tools-index { display: none !important; }
   font: 600 .86rem/1.4 system-ui, sans-serif;
 }
 .visitor-count strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+a.store-label { text-decoration: underline; text-underline-offset: .2em; }
+a.store-label:hover { color: var(--ink); }

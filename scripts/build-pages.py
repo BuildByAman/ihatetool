@@ -60,9 +60,8 @@ pages = {
         'Install ihatetool from Microsoft Store and remove it from Windows Settings.',
         '''
 <p>ihatetool bundles its tools and uses Microsoft Edge WebView2 to display the app.</p>
-<p>The Microsoft Store listing is pending.</p>
 <h2>Install from Microsoft Store</h2>
-<p>Once the listing is available, open it in Microsoft Store and select <strong>Get</strong> or <strong>Install</strong>. Microsoft Store displays the installation progress and offers <strong>Open</strong> when the app is ready.</p>
+<p><a href="https://apps.microsoft.com/detail/9P3RWFQ5TPCV">Open ihatetool in Microsoft Store</a> and select <strong>Get</strong> or <strong>Install</strong>. Microsoft Store displays the installation progress and offers <strong>Open</strong> when the app is ready.</p>
 <h2>Uninstall from Windows</h2>
 <p>Close ihatetool. In Windows 11, open <strong>Settings &gt; Apps &gt; Installed apps</strong>, find ihatetool, and select <strong>Uninstall</strong>. Confirm using the Windows prompt. On Windows 10, use <strong>Settings &gt; Apps &gt; Apps &amp; features</strong>.</p>''',
     ),
