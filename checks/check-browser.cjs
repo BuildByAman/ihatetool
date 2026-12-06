@@ -66,7 +66,11 @@ function samplePdf() {
       const sponsors = page.locator('.workspace-sponsors');
       assert.equal(await sponsors.innerText(), 'Sponsors');
       assert.equal(await sponsors.locator('a,img').count(), 0);
-      assert.equal(await hero.locator('a[data-support-link]').getAttribute('href'), 'https://buymeacoffee.com/amangautam');
+      assert.equal(await sponsors.locator('.sponsor-card:empty').count(), 4);
+      assert.equal(await hero.locator('.workspace-sponsors').count(), 1);
+      const support = hero.getByRole('link', { name: 'Buy Me a Coffee' });
+      assert.equal(await support.isVisible(), true);
+      assert.equal(await support.getAttribute('href'), 'https://buymeacoffee.com/amangautam');
       const overflow = await page.locator('body').evaluate(el => el.scrollWidth > innerWidth);
       assert.equal(overflow, false, String(width));
       const columns = await page.locator('.workspace-dashboard').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);

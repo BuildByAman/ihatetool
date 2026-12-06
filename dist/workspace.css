@@ -359,7 +359,7 @@ aside[aria-label="Main navigation"] a[aria-current="page"] {
 }
 @media (max-width: 767px) {
   #main .workspace-dashboard section[aria-label="ihatetool"] h1 > span { margin-inline-start: 0; }
-  #main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child a { display: none; }
+  #main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child a:not([data-support-link]) { display: none; }
   #main .workspace-dashboard .workspace-file-drop [aria-label="Supported kinds"] { display: none; }
 }
 
@@ -468,7 +468,7 @@ aside[aria-label="Main navigation"] > div:last-child [data-support-link]:hover {
   letter-spacing: -.025em;
 }
 #main .workspace-dashboard section[aria-label="ihatetool"] h1 + p { margin-block: .45rem 0; }
-#main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child > div > div:last-child a {
+#main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child > div > div:last-child a:not([data-support-link]) {
   display: none;
 }
 #main .workspace-dashboard section[aria-label="ihatetool"] .workspace-search {
@@ -520,4 +520,28 @@ aside[aria-label="Main navigation"] > div:last-child [data-support-link]:hover {
 @media (max-width: 767px) {
   #main .workspace-dashboard [aria-labelledby="quick-h"] > ul { gap: 0 .65rem; }
   #main .workspace-dashboard section[aria-label="ihatetool"] .workspace-search { width: 100%; }
+}
+
+#main .workspace-dashboard section[aria-label="ihatetool"] .workspace-sponsors {
+  grid-column: 1 / -1;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.workspace-sponsors h2 { margin-block-end: .6rem; }
+.sponsor-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .65rem;
+}
+.sponsor-card {
+  min-height: 3.65rem;
+  border: 1px dashed var(--edge-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+@media (max-width: 767px) {
+  .sponsor-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sponsor-card { min-height: 3.2rem; }
 }
