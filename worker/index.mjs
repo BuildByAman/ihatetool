@@ -1,7 +1,7 @@
 import { visitorResponse } from './visitors.mjs';
 export { VisitorCounter } from './visitors.mjs';
 
-const languages = new Set(['en', 'zh', 'ja']);
+const languages = new Set(['en', 'zh', 'ja', 'fr', 'ar']);
 
 async function servePage(request, env, url) {
   const [, language, ...segments] = url.pathname.split('/');

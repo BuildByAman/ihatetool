@@ -22,6 +22,8 @@ function filter() {
   const language = document.documentElement.lang;
   if (language === 'zh-Hans') results.textContent = shown === 0 ? '没有找到匹配的工具' : `${shown} 个工具`;
   else if (language === 'ja') results.textContent = shown === 0 ? '一致するツールがありません' : `${shown} 件のツール`;
+  else if (language === 'fr') results.textContent = shown === 0 ? 'Aucun outil trouvé' : `${shown} ${shown === 1 ? 'outil' : 'outils'}`;
+  else if (language === 'ar') results.textContent = shown === 0 ? 'لم يتم العثور على أدوات مطابقة' : `عدد الأدوات: ${new Intl.NumberFormat('ar').format(shown)}`;
   else results.textContent = shown === 0 ? 'No tools match your search' : `${shown} ${shown === 1 ? 'tool' : 'tools'}`;
 }
 

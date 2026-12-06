@@ -28,7 +28,7 @@ The homepage defines **ihatetool** as the site name in `WebSite` structured data
 
 ## Language switcher
 
-The globe in the website header switches between English, Simplified Chinese and Japanese. Each language has a shareable URL such as `/en/`, `/zh/contact/` or `/ja/tools/pdf-merge/`. Unprefixed URLs default to English. Chinese and Japanese interface copy is rendered in the browser from bundled dictionaries in `dist/locales/`. Tool inputs and files are not submitted to a translation service. English URLs remain canonical for search engines.
+The language switcher in the website header offers English, Simplified Chinese, Japanese, French and Arabic. Each language has a shareable URL such as `/en/`, `/zh/contact/` or `/ja/tools/pdf-merge/`. Unprefixed URLs default to English. Translated interface copy is rendered in the browser from bundled dictionaries in `dist/locales/`. Tool inputs and files are not submitted to a translation service. English URLs remain canonical for search engines.
 
 Use `python scripts/build-language-catalog.py` to extract public source phrases when refreshing the bundled dictionaries. Run `node checks/check-language-worker.mjs` and `node checks/check-language.cjs` to verify the routes and browser behavior.
 

@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  const names = { en: 'English', zh: '简体中文', ja: '日本語' };
-  const labels = { en: 'Language', zh: '语言', ja: '言語' };
+  const names = { en: 'English', zh: '简体中文', ja: '日本語', fr: 'Français', ar: 'العربية' };
+  const labels = { en: 'Language', zh: '语言', ja: '言語', fr: 'Langue', ar: 'اللغة' };
   const codes = new Set(window.ihatetoolLanguageCodes);
   const internal = new Set([
     'about', 'all-tools', 'business', 'contact', 'data', 'design', 'developer',
@@ -29,7 +29,9 @@
   function positionMenu() {
     const bounds = header?.getBoundingClientRect();
     menu.style.top = Math.max(4, (bounds?.top || 0) + 6) + 'px';
-    menu.style.left = Math.max(0, (bounds?.right || document.documentElement.clientWidth) - 48) + 'px';
+    const rtl = document.documentElement.dir === 'rtl';
+    const left = rtl ? (bounds?.left || 0) + 6 : (bounds?.right || document.documentElement.clientWidth) - 48;
+    menu.style.left = Math.max(0, left) + 'px';
   }
 
   function split(pathname) {
@@ -56,15 +58,6 @@
   menu.translate = false;
   const toggle = document.createElement('summary');
   toggle.className = 'locale-toggle';
-  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  icon.setAttribute('viewBox', '0 0 24 24');
-  icon.setAttribute('aria-hidden', 'true');
-  for (const d of ['M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z', 'M2 12h20', 'M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z']) {
-    const line = document.createElementNS(icon.namespaceURI, 'path');
-    line.setAttribute('d', d);
-    icon.append(line);
-  }
-  toggle.append(icon);
   menu.append(toggle);
   const options = document.createElement('div');
   options.className = 'locale-options';
@@ -72,6 +65,7 @@
     const link = document.createElement('a');
     link.textContent = name;
     link.lang = code;
+    link.dir = 'auto';
     link.hreflang = code;
     link.addEventListener('click', event => {
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -129,7 +123,17 @@
     }
   }
 
+  function applyDocumentLanguage() {
+    if (!active) return;
+    const root = document.documentElement;
+    const language = active === 'zh' ? 'zh-Hans' : active;
+    const direction = active === 'ar' ? 'rtl' : 'ltr';
+    if (root.lang !== language) root.lang = language;
+    if (root.dir !== direction) root.dir = direction;
+  }
+
   function paint() {
+    applyDocumentLanguage();
     mount();
     if (local || (active === 'en' && !paintedLocale)) return;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
@@ -162,7 +166,9 @@
   async function choose(code) {
     const current = ++generation;
     active = code;
-    document.documentElement.lang = code === 'zh' ? 'zh-Hans' : code;
+    applyDocumentLanguage();
+    toggle.textContent = code.toUpperCase();
+    positionMenu();
     toggle.setAttribute('aria-label', labels[code]);
     toggle.title = labels[code];
     for (const [choice, link] of choices) {
@@ -207,6 +213,10 @@
     }
     mount();
     choose(split(location.pathname)[0] || 'en');
+    new MutationObserver(() => {
+      applyDocumentLanguage();
+      positionMenu();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
     narrow.addEventListener('change', mount);
     window.addEventListener('resize', positionMenu);
     window.addEventListener('scroll', positionMenu, { passive: true });

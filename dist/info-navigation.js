@@ -25,7 +25,7 @@
   });
   media.addEventListener('change', closeDrawer);
   function openSearch() {
-    const locale = location.pathname.match(/^\/(en|zh|ja)\//)?.[1];
+    const locale = location.pathname.match(/^\/(en|zh|ja|fr|ar)\//)?.[1];
     const directory = (locale ? '/' + locale : '') + '/all-tools/';
     if (location.pathname === directory) document.querySelector('#query').focus();
     else location.assign(directory + '#query');

@@ -21,6 +21,10 @@
       "/zh/*",
       "/ja",
       "/ja/*",
+      "/fr",
+      "/fr/*",
+      "/ar",
+      "/ar/*",
       "/api/visitors",
       "/api/visitors/"
     ]

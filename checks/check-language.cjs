@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
     await page.goto(origin + '/contact/');
     const menu = page.locator('.locale-menu');
     await menu.locator('summary').click();
-    assert.equal(await menu.locator('a').count(), 3);
+    assert.equal(await menu.locator('a').count(), 5);
     await menu.getByText('简体中文').click();
     await page.getByRole('heading', { name: '联系我们' }).waitFor();
     assert.equal(page.url(), origin + '/zh/contact/');
@@ -60,7 +60,31 @@ const { chromium } = require('playwright');
     await page.getByRole('heading', { name: 'JSON Formatter', exact: true }).waitFor();
     assert.equal(await data.inputValue(), '{"important":"Keep this unchanged"}');
     assert.equal(page.url(), origin + '/en/tools/json-formatter/');
-    console.log('Actual local dictionaries, info page, tool content, input, and mobile header passed.');
+    for (const [name, code, direction, chooser, drop] of [
+      ['Français', 'fr', 'ltr', 'Choisir un fichier', 'Déposez les PDF à fusionner'],
+      ['العربية', 'ar', 'rtl', 'اختر ملفًا', 'أفلت ملفات PDF لدمجها'],
+    ]) {
+      await page.setViewportSize({ width: 320, height: 800 });
+      await page.goto(origin + '/');
+      await menu.locator('summary').click();
+      await menu.getByText(name, { exact: true }).click();
+      await page.getByRole('button', { name: chooser, exact: true }).waitFor();
+      assert.equal(page.url(), origin + '/' + code + '/');
+      assert.equal(await page.locator('html').getAttribute('dir'), direction);
+      assert.equal(await menu.locator('summary').innerText(), code.toUpperCase());
+      const positions = await page.locator('header[class*="md:hidden"] a:visible, .locale-toggle')
+        .evaluateAll(nodes => nodes.map(node => {
+          const { left, right } = node.getBoundingClientRect();
+          return { left, right };
+        }).sort((a, b) => a.left - b.left));
+      assert.ok(positions.every(({ left, right }, index) => left >= -1 && right <= 321 &&
+        (!index || left >= positions[index - 1].right - 1)), JSON.stringify({ code, positions }));
+      await page.goto(origin + '/' + code + '/tools/pdf-merge/');
+      await page.getByText(drop, { exact: true }).waitFor({timeout: 8000});
+      assert.equal(await page.locator('html').getAttribute('dir'), direction);
+      assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    }
+    console.log('All five locales, RTL, translated tool content, preserved input and mobile header passed.');
   } finally {
     await browser.close();
   }

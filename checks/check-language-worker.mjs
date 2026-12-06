@@ -12,7 +12,7 @@ const env = { ASSETS: { fetch: async request => {
   });
 } } };
 
-for (const code of ['en', 'zh', 'ja']) {
+for (const code of ['en', 'zh', 'ja', 'fr', 'ar']) {
   for (const path of ['/', '/about/', '/tools/pdf-merge/']) {
     const result = await worker.fetch(new Request(origin + '/' + code + path + '?a=1'), env);
     assert.equal(result.status, 200);
@@ -28,4 +28,4 @@ for (const path of ['/hi/about/', '/ja/missing/', '/ja/favicon.ico', '/api/langu
 const head = await worker.fetch(new Request(origin + '/zh/about/', { method: 'HEAD' }), env);
 assert.equal(head.status, 200);
 assert.equal(await head.text(), '');
-console.log('English, Chinese and Japanese mounts, direct tool paths and removed API passed.');
+console.log('All five language mounts, direct tool paths and removed API passed.');

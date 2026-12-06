@@ -1,1 +1,1 @@
-window.ihatetoolLanguageCodes = ['en', 'zh', 'ja'];
+window.ihatetoolLanguageCodes = ['en', 'zh', 'ja', 'fr', 'ar'];

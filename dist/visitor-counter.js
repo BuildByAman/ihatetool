@@ -3,7 +3,7 @@
 
   const endpoint = '/api/visitors';
   const key = 'ihatetool-visitor-id';
-  const labels = { en: 'Total visitors', zh: '访客总数', ja: '総訪問者数' };
+  const labels = { en: 'Total visitors', zh: '访客总数', ja: '総訪問者数', fr: 'Visiteurs au total', ar: 'إجمالي الزوار' };
   const badge = document.createElement('p');
   badge.className = 'visitor-count';
   badge.translate = false;
@@ -28,7 +28,7 @@
   }
 
   function placeBadge() {
-    const path = location.pathname.match(/^\/(?:(en|zh|ja)\/)?$/);
+    const path = location.pathname.match(/^\/(?:(en|zh|ja|fr|ar)\/)?$/);
     const hero = path && document.querySelector('.workspace-dashboard h1');
     if (!hero || !total) {
       if (badge.isConnected) badge.remove();
@@ -44,7 +44,7 @@
   function refresh() {
     if (activeRequest || document.hidden) return;
     const write = visitor && !registered;
-    if (!write && !/^\/(?:(en|zh|ja)\/)?$/.test(location.pathname)) return;
+    if (!write && !/^\/(?:(en|zh|ja|fr|ar)\/)?$/.test(location.pathname)) return;
     activeRequest = fetch(endpoint, write
       ? { method: 'POST', headers: { 'X-Visitor-ID': visitor } }
       : { cache: 'no-store' })
