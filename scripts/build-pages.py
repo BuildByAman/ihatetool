@@ -118,7 +118,9 @@ def render(title, description, body, url):
   {header()}
   <main id="main"><article class="info-article">
     <div class="info-hero">{kicker}<h1>{escape(heading)}</h1>{lead}</div>
+    <div class="info-sections">
 {sections}
+    </div>
   </article></main>
 </div>
 </body>

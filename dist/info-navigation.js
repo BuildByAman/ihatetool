@@ -43,10 +43,15 @@
   });
   let directory;
   for (const button of rail.querySelectorAll('li[data-cat] button')) {
-    button.addEventListener('click', async () => {
-      const row = button.closest('li');
-      const open = button.getAttribute('aria-expanded') !== 'true';
+    const row = button.closest('li');
+    const label = button.getAttribute('aria-label').replace(/^Expand /, '');
+    function setExpanded(open) {
       button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', (open ? 'Collapse ' : 'Expand ') + label);
+    }
+    button.addEventListener('click', async () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      setExpanded(open);
       let links = row.querySelector('.info-category-links');
       if (links) { links.hidden = !open; return; }
       if (!open) return;
@@ -65,7 +70,7 @@
         row.append(links);
       } catch {
         directory = null;
-        button.setAttribute('aria-expanded', 'false');
+        setExpanded(false);
       }
     });
   }

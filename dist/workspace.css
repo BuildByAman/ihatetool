@@ -1,0 +1,488 @@
+:root,
+html[data-theme="light"] {
+  --paper: #f8f1df;
+  --paper-2: #f0e6cf;
+  --surface: #fffaf0;
+  --surface-2: #ece1c8;
+  --field: #fffaf0;
+  --ink: #272522;
+  --ink-rgb: 39 37 34;
+  --ink-2: #454139;
+  --ink-3: #60584b;
+  --ink-4: #6d6251;
+  --edge: #dbceb4;
+  --edge-strong: #aa9e89;
+  --line-soft: #e8ddc8;
+  --line-mid: #d7cbb5;
+  --hover: #f1e6ce;
+  --active: #e2e7ef;
+  --accent: #344b70;
+  --accent-fg: #fff;
+  --focus: #405c87;
+  --blue: #cad9e5;
+  --coral: #ead2cb;
+  --acid: #dedcd4;
+  --yellow: #efe0b8;
+  --lavender: #ded9e9;
+  --pink: #e8d6df;
+  --mint: #d7e0ec;
+  --orange: #ebdacb;
+  --cyan: #cfdee0;
+  --magenta: #e3d4e4;
+  --tan: #e7dbca;
+  --rose: #ead4d9;
+}
+
+html[data-theme="dark"] {
+  --paper: #272522;
+  --paper-2: #201e1b;
+  --surface: #2c2925;
+  --surface-2: #35312b;
+  --field: #26231f;
+  --ink: #f2ede4;
+  --ink-rgb: 242 237 228;
+  --ink-2: #e0d8cb;
+  --ink-3: #c2b8a6;
+  --ink-4: #b7aa97;
+  --edge: #4c4438;
+  --edge-strong: #776b58;
+  --line-soft: #453e34;
+  --line-mid: #615646;
+  --hover: #3a342b;
+  --active: #3b4558;
+  --accent: #bfcee5;
+  --accent-fg: #1d2b45;
+  --focus: #c1d2eb;
+  --mint: #b9c8df;
+  --acid: #b9bbc5;
+}
+
+html[data-theme] { --sidebar-width: 248px; --header-height: 58px; }
+:root, html[data-theme] {
+  --r-sm: 5px;
+  --r: 7px;
+  --r-lg: 10px;
+  --sh-sm: 0 1px 2px #101b1412;
+  --sh: 0 1px 3px #101b1414;
+  --sh-lg: 0 4px 14px #101b141a;
+}
+
+aside[aria-label="Main navigation"] { border-inline-end-color: var(--edge); }
+aside[aria-label="Main navigation"] button.field { min-height: 40px; }
+aside[aria-label="Main navigation"] nav li[data-cat] > div {
+  border-color: transparent;
+}
+aside[aria-label="Main navigation"] nav li[data-cat] > div:hover {
+  border-color: var(--edge);
+}
+aside[aria-label="Main navigation"] a[aria-current="page"] {
+  background: var(--active);
+  color: var(--ink);
+  border-inline-start: 2px solid var(--focus);
+}
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.btn { font-weight: 650; border-color: var(--edge-strong); }
+.btn-primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn-secondary { background: var(--surface); color: var(--ink); }
+.btn:is(:hover,:active):not(:disabled) { transform: none; }
+.btn-secondary:hover:not(:disabled) { background: var(--hover); }
+.btn:disabled { opacity: .55; }
+
+.dropzone, .dropzone[data-over] {
+  background-image: none;
+  border: 1px dashed var(--edge-strong);
+  box-shadow: none;
+  transform: none;
+}
+.dropzone:not([data-over]) { background-color: var(--surface); }
+.dropzone[data-over] { background-color: var(--active); color: var(--ink); }
+.dropzone-icon, .dropzone[data-over] .dropzone-icon {
+  background: var(--surface-2);
+  border-color: var(--edge);
+  width: 60px;
+  height: 60px;
+  box-shadow: none;
+  transform: none;
+}
+.dropzone-icon > svg { width: 28px; height: 28px; }
+.dropzone [aria-live="polite"] { text-transform: none; letter-spacing: -.03em; }
+.dropzone .local-note { letter-spacing: .04em; }
+
+#main .workspace-dashboard {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.3rem);
+  padding-top: clamp(1rem, 3vw, 2.5rem);
+  max-width: 1440px;
+}
+
+#main .workspace-dashboard section[aria-label="ihatetool"] { display: contents; }
+#main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child {
+  grid-column: 1 / -1;
+  gap: .8rem;
+  padding: clamp(1rem, 3vw, 2.2rem);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child > div > div:first-child,
+#main .workspace-dashboard section[aria-label="ihatetool"] dl {
+  display: none;
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] h1 {
+  font-size: clamp(2.4rem, 5vw, 4.5rem);
+  line-height: 1.03;
+  font-weight: 800;
+  margin-block: 0;
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] h1 > span { font-size: .58em; }
+#main .workspace-dashboard [aria-labelledby="quick-h"],
+#main .workspace-dashboard [aria-labelledby="cats-h"] {
+  padding: clamp(.85rem, 2vw, 1.4rem);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+#main .workspace-dashboard > section:not([aria-label="ihatetool"]):not([aria-labelledby="quick-h"]),
+#main .workspace-dashboard > nav,
+#main .workspace-dashboard > footer { grid-column: 1 / -1; }
+@media (min-width: 1024px) {
+  #main .workspace-dashboard { grid-template-columns: minmax(0, 1.85fr) minmax(15rem, 1fr); }
+  #main .workspace-dashboard .workspace-file-drop { grid-row: 2; grid-column: 2; }
+  #main .workspace-dashboard [aria-labelledby="quick-h"] { grid-row: 2; grid-column: 1; }
+  #main .workspace-dashboard [aria-labelledby="quick-h"] ul { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] h1 .mark {
+  display: inline;
+  color: var(--ink);
+  background: none;
+  padding: 0;
+  box-shadow: none;
+  border: 0;
+  outline: none;
+  transform: none;
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] h1 + p { color: var(--ink-2); }
+
+#main .workspace-dashboard section[aria-label="ihatetool"] .workspace-file-drop {
+  background: var(--paper-2);
+  color: var(--ink-2);
+  min-height: 14rem;
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] .workspace-file-drop[data-over] { background: var(--active); }
+#main .workspace-dashboard .workspace-file-drop [aria-label="Supported kinds"] li,
+#main .workspace-dashboard .workspace-file-drop [aria-hidden="true"] + span {
+  border-color: var(--edge);
+  background-color: var(--surface-2);
+  color: inherit;
+}
+#main .workspace-dashboard .workspace-file-drop .dropzone-icon { color: inherit; }
+#main .workspace-dashboard [aria-labelledby="quick-h"] > ul a,
+#main .workspace-dashboard [aria-labelledby="cats-h"] > ul a {
+  border: 1px solid var(--edge);
+  box-shadow: none;
+  background-color: var(--surface);
+}
+#main .workspace-dashboard [aria-labelledby="quick-h"] > ul a:hover,
+#main .workspace-dashboard [aria-labelledby="cats-h"] > ul a:hover {
+  border-color: var(--edge-strong);
+  background-color: var(--hover);
+}
+#main header:has(h1) h1 { text-transform: none; letter-spacing: -.025em; }
+#main header.card:has(h1) { border: 1px solid var(--edge); border-radius: 10px; }
+#main [aria-label="Related tools"] a { border-color: var(--edge); }
+
+.info-page .info-hero {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+  border-inline-start: 4px solid var(--focus);
+}
+.info-page .info-hero h1 {
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -.048em;
+  text-transform: none;
+  max-width: 22ch;
+}
+.info-page .info-section h2 { text-transform: none; line-height: 1.25; }
+
+@media (max-width: 767px) {
+  #main .workspace-dashboard .workspace-file-drop { min-height: 0; }
+  .info-page .info-hero { padding: 1.2rem; }
+  header[class*="md:hidden"]:has(> a[aria-label="ihatetool: home"]) {
+    padding-inline: .75rem 3.3rem;
+    border-bottom: 1px solid var(--edge);
+  }
+  header[class*="md:hidden"]:has(> a[aria-label="ihatetool: home"]) > span {
+    gap: .35rem;
+  }
+  #main .workspace-dashboard [aria-labelledby="quick-h"] > ul,
+  #main .workspace-dashboard [aria-labelledby="cats-h"] > ul { gap: .55rem; }
+}
+
+@media (max-width: 380px) {
+  header[class*="md:hidden"]:has(> a[aria-label="ihatetool: home"]) > span > div:first-child {
+    display: none;
+  }
+}
+
+/* Category and directory pages place discovery controls beside their results. */
+#main header.card:has(h1):has(+ section) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+#main section[aria-labelledby="all-h"] {
+  border-block-start: 1px solid var(--edge);
+  padding-block-start: 1.5rem;
+}
+#main section[aria-labelledby="all-h"] > div:has(#cat-search) {
+  background: var(--surface);
+  padding: .85rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-lg);
+}
+.directory-page .filters {
+  padding: 1rem;
+  background: var(--surface);
+  border-radius: var(--r);
+  border: 1px solid var(--edge);
+}
+.directory-page #catalog section {
+  border-block-start: 1px solid var(--edge);
+  padding-block: 1rem;
+}
+
+@media (min-width: 1100px) {
+  .info-page:not(.directory-page) .info-article {
+    display: grid;
+    grid-template-columns: minmax(14rem, .8fr) minmax(0, 1.4fr);
+    column-gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+  }
+  .info-page .info-hero {
+    grid-column: 1;
+    position: sticky;
+    top: 1rem;
+  }
+  .info-page .info-sections { grid-column: 2; min-width: 0; }
+  .info-page .info-section {
+    display: block;
+    padding: 1.35rem 0;
+    margin-top: 0;
+  }
+  .info-page .info-section h2 { margin-bottom: .8rem; }
+}
+
+/* Keep tool identity separate from file and export actions. */
+#main header:has(> a:first-child + div + div + span + button) > div:nth-child(2) {
+  flex: 1 1 auto;
+}
+#main header:has(> a:first-child + div + div + span + button) > div:nth-child(3):not(:empty) {
+  border-inline-start: 1px solid var(--edge);
+  padding-inline-start: .7rem;
+}
+#main > div > section:has(> div h2) {
+  border-color: var(--edge);
+}
+@media (max-width: 767px) {
+  #main header:has(> a:first-child + div + div + span + button) > div:nth-child(3):not(:empty) {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--edge);
+    padding: .35rem 0 .15rem;
+  }
+}
+
+#main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child {
+  padding: clamp(.9rem, 2vw, 1.5rem);
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] h1 {
+  font-size: clamp(1.75rem, 3vw, 2.7rem);
+  line-height: 1.1;
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] h1 > br { display: none; }
+#main .workspace-dashboard section[aria-label="ihatetool"] h1 > span {
+  display: inline-block;
+  margin-inline-start: .55em;
+  font-size: .64em;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] h1 + p {
+  margin-top: .5rem;
+  line-height: 1.5;
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child > div > div:last-child {
+  margin-top: .8rem;
+  gap: .45rem;
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] .workspace-search {
+  min-height: 40px;
+  padding-inline: .9rem;
+}
+#main .workspace-dashboard .workspace-file-drop > div {
+  gap: .7rem;
+  padding: .9rem;
+}
+#main .workspace-dashboard .workspace-file-drop .dropzone-icon {
+  width: 42px;
+  height: 42px;
+}
+#main .workspace-dashboard .workspace-file-drop .dropzone-icon > svg { width: 22px; height: 22px; }
+#main .workspace-dashboard .workspace-file-drop [aria-live="polite"] {
+  font-size: clamp(1.3rem, 2.35vw, 1.9rem);
+  line-height: 1.1;
+}
+#main .workspace-dashboard .workspace-file-drop [aria-label="Supported kinds"] { margin-top: .5rem; }
+
+@media (min-width: 1024px) {
+  #main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1.25rem;
+    align-items: center;
+  }
+  #main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child > div > :is(h1, p) {
+    grid-column: 1;
+  }
+  #main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child > div > div:last-child {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    max-width: 21rem;
+    justify-content: flex-end;
+    margin: 0;
+  }
+}
+@media (max-width: 767px) {
+  #main .workspace-dashboard section[aria-label="ihatetool"] h1 > span { margin-inline-start: 0; }
+  #main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child a { display: none; }
+  #main .workspace-dashboard .workspace-file-drop [aria-label="Supported kinds"] { display: none; }
+}
+
+@media (max-width: 767px) {
+  #main .workspace-dashboard .workspace-file-drop div:has(> button + button + .local-note) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+  #main .workspace-dashboard .workspace-file-drop div:has(> button + button + .local-note) > button {
+    min-height: 44px;
+    height: auto;
+    padding: .4rem .35rem;
+    gap: .25rem;
+    font-size: .875rem;
+    white-space: normal;
+  }
+  #main .workspace-dashboard .workspace-file-drop div:has(> button + button + .local-note) > button kbd {
+    display: none;
+  }
+  #main .workspace-dashboard .workspace-file-drop .local-note {
+    grid-column: 1 / -1;
+    margin-inline-start: 0;
+  }
+}
+
+/* A compact navigation launcher shared by application and information pages. */
+aside[aria-label="Main navigation"]:not(.items-center):not([data-collapsed]) > nav > div:first-child {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .3rem;
+  margin-block: .25rem .5rem;
+}
+aside[aria-label="Main navigation"]:not(.items-center):not([data-collapsed]) > nav > div:first-child > a:not(.rail-index) {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .35rem;
+  min-height: 3.3rem;
+  padding: .25rem .1rem;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: .72rem;
+  line-height: 1.15;
+}
+aside[aria-label="Main navigation"]:not(.items-center):not([data-collapsed]) > nav > div:first-child > a[aria-current="page"] {
+  background: var(--active);
+  border-color: var(--focus);
+}
+aside[aria-label="Main navigation"]:not(.items-center):not([data-collapsed]) > nav > ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .38rem;
+}
+aside[aria-label="Main navigation"] > nav > ul > li[data-cat]:has(button[aria-expanded="true"]) {
+  grid-column: 1 / -1;
+}
+aside[aria-label="Main navigation"] > nav > ul > li[data-cat] > div {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+}
+aside[aria-label="Main navigation"] > nav > ul > li[data-cat] > div:has(> a[aria-current="page"]) {
+  background: var(--active);
+  border-color: var(--edge-strong);
+}
+aside[aria-label="Main navigation"] > nav > ul > li[data-cat] > div > a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 3rem;
+  padding: .34rem;
+  gap: .25rem;
+  font-size: .74rem;
+  align-content: center;
+  border: 0;
+  background: transparent;
+}
+aside[aria-label="Main navigation"] > nav > ul > li[data-cat] > div > a > span:first-child {
+  grid-column: 1;
+  width: 17px;
+  height: 17px;
+  border: 0;
+}
+aside[aria-label="Main navigation"] > nav > ul > li[data-cat] > div > a > span:nth-child(2) {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+aside[aria-label="Main navigation"] > nav > ul > li[data-cat] > div > a > span:last-child {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+  margin: 0;
+  font-size: .64rem;
+}
+aside[aria-label="Main navigation"] > nav > ul > li[data-cat] > div > button {
+  position: absolute;
+  inset: 0 .14rem auto auto;
+  width: 24px;
+  height: 24px;
+}
+aside[aria-label="Main navigation"] > nav > ul > li[data-cat]:has(button[aria-expanded="true"]) > :is(ul, .info-category-links) {
+  margin: .25rem 0 .4rem;
+  padding: .25rem .35rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+
+#main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child { padding: .95rem 1.2rem; }
+#main .workspace-dashboard section[aria-label="ihatetool"] h1 + p { margin-bottom: 0; }
+#main .workspace-dashboard [aria-labelledby="quick-h"] > div > span[aria-hidden],
+#main .workspace-dashboard [aria-labelledby="cats-h"] > div > span[aria-hidden] { background: var(--edge); }
+#main .workspace-dashboard [aria-labelledby="quick-h"] > ul a > span:first-child,
+#main .workspace-dashboard [aria-labelledby="cats-h"] > ul a > span:first-child { border-color: transparent; }
+
+#main .workspace-dashboard :is(.stripes, .grid-paper) { background-image: none; }
+@media (min-width: 1280px) {
+  #main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child > div > div:last-child {
+    max-width: none;
+  }
+}

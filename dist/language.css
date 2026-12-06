@@ -1,3 +1,5 @@
+@import url("/workspace.css");
+
 .locale-menu { position: fixed; z-index: 200; color: var(--ink, inherit); }
 .locale-toggle {
   display: grid; place-items: center; width: 42px; height: 42px; padding: 0;
