@@ -110,6 +110,12 @@
     return value.replace(trimmed, dictionary[trimmed]);
   }
 
+  window.ihatetoolTranslateUi = translation;
+  window.ihatetoolLocalizedPage = href => {
+    const [code] = split(location.pathname);
+    return code ? routeTarget(href, code)?.href : undefined;
+  };
+
   function attribute(element, name) {
     const value = element.getAttribute(name);
     if (!value || (name === 'title' && element.matches('abbr'))) return;

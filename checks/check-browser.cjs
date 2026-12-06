@@ -90,6 +90,26 @@ function samplePdf() {
       }
       console.log(width + 'px passed');
     }
+    await page.setViewportSize({ width: 320, height: 480 });
+    await page.goto(origin, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Search tools', exact: true }).first().click();
+    const searchDialog = page.locator('dialog:has(> .tool-search-content)');
+    const searchField = searchDialog.getByRole('combobox', { name: 'Search tools' });
+    const closeSearch = searchDialog.getByRole('button', { name: 'Close', exact: true });
+    assert.equal(await searchDialog.locator('.tool-search-footer').isVisible(), false);
+    const searchBounds = await searchDialog.boundingBox();
+    assert.ok(searchBounds.x >= 0 && searchBounds.x + searchBounds.width <= 320);
+    assert.ok(searchBounds.y + searchBounds.height <= 480);
+    await closeSearch.focus();
+    await page.keyboard.press('Enter');
+    await searchDialog.waitFor({ state: 'hidden' });
+    await page.getByRole('button', { name: 'Search tools', exact: true }).first().click();
+    await searchField.fill('Word Counter');
+    await searchDialog.getByRole('option', { name: /^Word Counter/ }).first().click();
+    await page.waitForURL(origin + '/tools/word-counter/');
+    await page.getByRole('textbox', { name: 'Text to analyze' }).fill('one two three');
+    console.log('320px compact search, keyboard close and tool navigation passed');
+
     await page.setViewportSize({ width: 393, height: 852 });
     await page.goto(origin + '/data/', { waitUntil: 'networkidle' });
     await page.getByRole('textbox', { name: 'Filter Data tools' }).fill('JSON Formatter');

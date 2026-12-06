@@ -79,7 +79,13 @@ const { chromium } = require('playwright');
         }).sort((a, b) => a.left - b.left));
       assert.ok(positions.every(({ left, right }, index) => left >= -1 && right <= 321 &&
         (!index || left >= positions[index - 1].right - 1)), JSON.stringify({ code, positions }));
-      await page.goto(origin + '/' + code + '/tools/pdf-merge/');
+      const searchName = code === 'fr' ? 'Rechercher un outil' : 'ابحث عن أداة';
+      const toolName = code === 'fr' ? 'Fusionner le PDF' : 'دمج PDF';
+      await page.getByRole('button', { name: searchName, exact: true }).first().click();
+      const command = page.locator('dialog:has(> .tool-search-content)');
+      await command.getByRole('combobox').fill(toolName);
+      await command.getByRole('option', {name: new RegExp(toolName)}).first().click();
+      await page.waitForURL(origin + '/' + code + '/tools/pdf-merge/');
       await page.getByText(drop, { exact: true }).waitFor({timeout: 8000});
       assert.equal(await page.locator('html').getAttribute('dir'), direction);
       assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
