@@ -3,7 +3,7 @@ from html import escape
 from pathlib import Path
 import json
 import re
-from info_layout import assets, header, sidebar
+from info_layout import assets, footer, header, sidebar
 
 dist = Path(__file__).resolve().parents[1] / 'dist'
 origin = 'https://ihatetool.site'
@@ -121,7 +121,9 @@ def render(title, description, body, url):
     <div class="info-sections">
 {sections}
     </div>
-  </article></main>
+  </article>
+  {footer()}
+  </main>
 </div>
 </body>
 </html>

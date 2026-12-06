@@ -19,3 +19,9 @@ def header():
 
 def assets():
     return f'<link rel="stylesheet" href="{stylesheet}"><link rel="stylesheet" href="/info.css"><script src="/info-theme.js" defer></script><script src="/info-navigation.js" defer></script>'
+
+def footer():
+    return """<footer class="site-footer site-footer-compact">
+<div class="site-footer-intro"><a class="site-footer-brand" href="/">ihatetool</a><p>Local file processing.</p></div>
+<nav class="site-footer-links" aria-label="Support"><div><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a class="store-label" href="https://apps.microsoft.com/detail/9P3RWFQ5TPCV"><span class="store-mark" aria-hidden="true"></span>Microsoft Store</a></div></nav>
+</footer>"""

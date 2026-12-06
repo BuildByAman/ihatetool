@@ -54,7 +54,7 @@ function samplePdf() {
     for (const width of [320, 393, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(origin, { waitUntil: 'networkidle' });
-      assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(248, 241, 223)');
+      assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(244, 243, 246)');
       assert.equal(await page.locator('#main').evaluate(el => {
         const bounds = el.getBoundingClientRect();
         return bounds.left >= 0 && bounds.right <= innerWidth + 1 && bounds.bottom <= innerHeight + 1;
@@ -81,8 +81,13 @@ function samplePdf() {
       }
       const overflow = await page.locator('body').evaluate(el => el.scrollWidth > innerWidth);
       assert.equal(overflow, false, String(width));
-      const columns = await page.locator('.workspace-dashboard').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+      const columns = await hero.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
       assert.equal(columns, width >= 1024 ? 2 : 1);
+      const footer = page.locator('.site-footer');
+      assert.equal(await footer.getByRole('navigation', { name: 'Tools' }).getByRole('link').count(), 12);
+      assert.equal(await footer.getByRole('link', { name: 'Microsoft Store' }).getAttribute('href'), 'https://apps.microsoft.com/detail/9P3RWFQ5TPCV');
+      const footerBox = await footer.boundingBox();
+      assert.ok(footerBox.x >= -1 && footerBox.x + footerBox.width <= width + 1);
       if (width === 393 || width === 1440) {
         await cta.click();
         await page.getByRole('dialog').waitFor({ timeout: 5000 });

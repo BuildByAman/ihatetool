@@ -1,6 +1,6 @@
 """Build the static, filterable tool index from the pages shipped in dist."""
 import html
-from info_layout import assets, header, sidebar
+from info_layout import assets, footer, header, sidebar
 import json
 from pathlib import Path
 import re
@@ -107,6 +107,7 @@ directory.mkdir(exist_ok=True)
 <p id="results" role="status">{total} tools</p>
 <div id="catalog">{''.join(entries)}</div>
 <p><a href="/sitemap.xml">XML sitemap</a></p>
+{footer()}
 </main>
 </div>
 </body>
