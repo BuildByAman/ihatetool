@@ -432,7 +432,8 @@ aside[aria-label="Main navigation"] button.field {
   text-align: start;
   white-space: nowrap;
 }
-aside[aria-label="Main navigation"] button.field kbd { display: none; }
+aside[aria-label="Main navigation"] button.field > span:has(kbd) { display: none; }
+aside[aria-label="Main navigation"] button.field > svg { flex: 0 0 auto; }
 aside[aria-label="Main navigation"] > div:last-child { background: var(--paper-2); }
 aside[aria-label="Main navigation"] > div:last-child [data-support-link] {
   background: transparent;
@@ -459,7 +460,13 @@ aside[aria-label="Main navigation"] > div:last-child [data-support-link]:hover {
   font-size: clamp(2rem, 4vw, 3.5rem);
   letter-spacing: -.055em;
 }
-#main .workspace-dashboard section[aria-label="ihatetool"] h1 > :is(br, span) { display: none; }
+#main .workspace-dashboard section[aria-label="ihatetool"] h1 > span {
+  display: block;
+  margin: .3em 0 0;
+  font-size: clamp(1rem, 2.3vw, 1.35rem);
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
 #main .workspace-dashboard section[aria-label="ihatetool"] h1 + p { margin-block: .45rem 0; }
 #main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child > div > div:last-child a {
   display: none;
