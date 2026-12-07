@@ -103,7 +103,7 @@
           </div>
         </details>
       </nav>
-      <button type="button" class="masthead-search">
+      <button type="button" class="masthead-search" aria-label="Search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
         <span>Search</span>
       </button>`;
@@ -127,7 +127,21 @@
     });
     if (document.querySelector('.info-browse')) sidebar.classList.add('info-masthead-sidebar');
     element.querySelector('.masthead-panel-links').append(sidebar);
-    element.append(menu);
+    const theme = document.createElement('button');
+    theme.type = 'button';
+    theme.className = 'masthead-theme';
+    theme.setAttribute('aria-label', 'Toggle theme');
+    theme.innerHTML = '<span aria-hidden="true"></span>';
+    theme.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      const nativeToggle = document.querySelector('button[aria-label="Switch to ' + next + ' theme"]');
+      if (nativeToggle) nativeToggle.click();
+      else {
+        try { localStorage.setItem('everything-theme', next); } catch {}
+        document.documentElement.dataset.theme = next;
+      }
+    });
+    element.append(theme, menu);
     return element;
   }
 
@@ -251,7 +265,7 @@
       const tabs = document.createElement('div');
       tabs.className = 'start-tabs';
       const list = document.createElement('div');
-      list.className = 'start-tools';
+      list.className = 'start-tool-groups';
       function select(group, current) {
         for (const button of tabs.children) button.setAttribute('aria-pressed', String(button === current));
         const links = [...group.querySelectorAll('li a')].map(original => {
@@ -260,7 +274,31 @@
           link.textContent = original.textContent;
           return link;
         });
-        list.replaceChildren(...links);
+        const sections = new Map();
+        const imageGroups = [
+          ['Convert', /convert| to |base64/i],
+          ['Compress', /compress|optim|size checker/i],
+          ['Resize & crop', /resiz|crop|rotate|border|collage/i],
+          ['Privacy', /metadata|exif|redact|blur|gps/i],
+          ['Watermark', /watermark/i],
+          ['GIF & animation', /gif|animation/i],
+        ];
+        for (const link of links) {
+          const name = group.dataset.category === 'images'
+            ? imageGroups.find(([, pattern]) => pattern.test(link.textContent))?.[0] || 'More image tools'
+            : current.textContent;
+          if (!sections.has(name)) sections.set(name, []);
+          sections.get(name).push(link);
+        }
+        list.replaceChildren();
+        for (const [name, tools] of sections) {
+          const title = document.createElement('h3');
+          title.textContent = name;
+          const grid = document.createElement('div');
+          grid.className = 'start-tools';
+          grid.append(...tools);
+          list.append(title, grid);
+        }
       }
       for (const group of groups) {
         const button = document.createElement('button');
@@ -283,17 +321,17 @@
     const page = document.createElement('article');
     page.className = 'start-page';
     page.innerHTML = `
-      <section class="start-intro"><h1>File tools for your browser</h1>
+      <section class="start-intro"><h1>File tools that never upload your files</h1>
       <p>Work with images, PDFs, text and data. Local tools process files on this device.</p>
       <button class="start-search" type="button" aria-haspopup="dialog"><span>Search tools</span><kbd aria-hidden="true">Ctrl K</kbd></button></section>
       <aside class="start-sponsors" aria-label="Sponsors"><div><strong>SUPPORTED BY</strong><a href="https://buymeacoffee.com/amangautam">Buy Me a Coffee</a><a href="https://x.com/BuildByAman/">Advertise ↗</a></div>
-      <ul aria-label="Sponsors"><li></li><li></li><li></li><li></li></ul></aside>
+      <ul aria-label="Sponsors">${'<li><a href="https://x.com/BuildByAman/"><span aria-hidden="true">+</span>Your logo here</a></li>'.repeat(12)}</ul></aside>
       <nav class="start-categories" aria-label="Categories"></nav>
       <section><h2>Most used</h2><div class="start-tools"></div></section>
       <section><h2>All tools</h2><a class="start-directory" href="/all-tools/">Browse 546 tools →</a></section>
       <section class="start-faq"><h2>Frequently asked questions</h2><div>
-        <details><summary>Where are my files processed?</summary><p>Local tools process the files you select in your browser. See the <a href="/privacy/">privacy policy</a> for details about network requests.</p></details>
-        <details><summary>How do I find a tool?</summary><p>Search by name, choose a category, or browse the <a href="/all-tools/">full directory</a>.</p></details>
+        <details open><summary>Where are my files processed?</summary><p>Local tools process the files you select in your browser. See the <a href="/privacy/">privacy policy</a> for details about network requests.</p></details>
+        <details open><summary>How do I find a tool?</summary><p>Search by name, choose a category, or browse the <a href="/all-tools/">full directory</a>.</p></details>
       </div></section>
       <button class="start-workspace" type="button" aria-expanded="false">Open file workspace</button>`;
     const cards = page.querySelector('.start-categories');
@@ -319,7 +357,9 @@
       link.href = original.href;
       const icon = original.querySelector('svg')?.cloneNode(true);
       if (icon) link.append(icon);
-      link.append(document.createTextNode(original.textContent.trim()));
+      const name = document.createElement('span');
+      name.textContent = original.textContent.trim();
+      link.append(name);
       popular.append(link);
     }
     page.querySelector('.start-search').addEventListener('click', () => dashboard.querySelector('.workspace-search').click());
