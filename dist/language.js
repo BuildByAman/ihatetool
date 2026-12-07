@@ -77,6 +77,66 @@
   });
   menu.append(options);
 
+  let directoryRequest;
+  function readDirectory() {
+    directoryRequest ||= fetch('/all-tools/').then(async response => {
+      if (!response.ok) throw new Error('Directory unavailable');
+      return new DOMParser().parseFromString(await response.text(), 'text/html');
+    }).catch(error => {
+      directoryRequest = undefined;
+      throw error;
+    });
+    return directoryRequest;
+  }
+
+  function mountBrowseDrawer(element) {
+    const details = element.querySelector('.masthead-menu');
+    const drawer = element.querySelector('.masthead-panel');
+    const rail = drawer.querySelector('.browse-rail');
+    const results = drawer.querySelector('.browse-results');
+    let selected = '/images/';
+    let revision = 0;
+    async function show(href) {
+      selected = href;
+      const current = ++revision;
+      for (const button of rail.children) button.setAttribute('aria-pressed', String(button.value === href));
+      const heading = document.createElement('h2');
+      heading.textContent = categories.find(([, path]) => path === href)?.[0] || 'Tools';
+      const more = document.createElement('a');
+      more.href = href;
+      more.textContent = 'Browse category →';
+      results.replaceChildren(heading, more);
+      try {
+        const catalog = await readDirectory();
+        if (revision !== current) return;
+        const group = catalog.querySelector('#catalog [data-category="' + href.slice(1, -1) + '"]');
+        for (const entry of group?.querySelectorAll('li a') || []) {
+          const link = document.createElement('a');
+          link.href = entry.getAttribute('href');
+          link.textContent = entry.textContent;
+          results.append(link);
+        }
+      } catch {
+        // The category link remains usable when the catalog is unavailable.
+      }
+    }
+    for (const [label, href] of categories) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.value = href;
+      button.textContent = label;
+      button.addEventListener('click', () => show(href));
+      rail.append(button);
+    }
+    drawer.querySelector('.browse-close').addEventListener('click', () => {
+      details.open = false;
+      details.querySelector('summary').focus();
+    });
+    details.addEventListener('toggle', () => {
+      if (details.open && matchMedia('(max-width: 1023px)').matches) show(selected);
+    });
+  }
+
   function createMasthead() {
     const element = document.createElement('header');
     element.className = 'site-masthead';
@@ -90,6 +150,8 @@
         <details class="masthead-menu">
           <summary><span>Browse</span></summary>
           <div class="masthead-panel">
+            <div class="browse-heading"><a href="/">ihatetool</a><button type="button" class="browse-close" aria-label="Close menu">×</button></div>
+            <div class="browse-body"><div class="browse-rail"></div><div class="browse-results"></div></div>
             <div class="masthead-panel-lead">
               <a href="/all-tools/">All tools</a>
               <a href="/favorites/">Favorites</a>
@@ -142,6 +204,7 @@
       }
     });
     element.append(theme, menu);
+    mountBrowseDrawer(element);
     return element;
   }
 
@@ -257,9 +320,7 @@
 
   async function loadStartDirectory(section) {
     try {
-      const response = await fetch('/all-tools/');
-      if (!response.ok) return;
-      const source = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const source = await readDirectory();
       const groups = [...source.querySelectorAll('#catalog section[data-category]')];
       if (!groups.length) return;
       const tabs = document.createElement('div');
