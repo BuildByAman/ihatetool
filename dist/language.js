@@ -203,32 +203,43 @@
         document.documentElement.dataset.theme = next;
       }
     });
-    element.append(theme, menu);
+    const donate = document.createElement('a');
+    donate.className = 'rail-donate';
+    donate.href = 'https://buymeacoffee.com/amangautam';
+    donate.setAttribute('aria-label', 'Buy Me a Coffee');
+    donate.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M17 9h2a2 2 0 0 1 0 4h-2 M8 3v2m4-2v2"/></svg>';
+    element.append(donate, theme, menu);
     mountBrowseDrawer(element);
     return element;
+  }
+
+  const featuredCategories = [
+    {label: 'Photos', key: 'images', href: '/images/', icon: 'M3 4h18v16H3z M3 16l6-5 4 3 4-5 4 5', tools: [['Compress image','image-compress'],['Resize image','image-resize'],['Crop image','image-crop']]},
+    {label: 'PDF', key: 'pdf', href: '/pdf/', icon: 'M6 3h8l4 4v14H6z M9 12h6m-6 4h6', tools: [['Sign PDF','pdf-sign'],['Merge PDF','pdf-merge'],['Compress PDF','pdf-compress']]},
+    {label: 'Video', key: 'video', href: '/#video-tools', icon: 'M3 6h13v12H3z M16 10l5-3v10l-5-3', tools: [['Video to GIF','video-to-gif'],['Compress video','video-compress'],['Trim video','video-trim']]},
+    {label: 'Audio', key: 'audio', href: '/#audio-tools', icon: 'M9 18V5l12-2v13 M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0 M21 16a3 2 0 1 1-6 0 3 2 0 0 1 6 0', tools: [['Trim audio','audio-trimmer'],['Audio converter','audio-converter'],['Join audio','audio-joiner']]},
+  ];
+
+  function belongsToMedia(entry, key) {
+    const slug = entry.getAttribute('href').split('/').filter(Boolean).at(-1);
+    return key === 'audio' ? /audio|^mp3-|^wav-/.test(slug) : /video|^mp4-|^gif-/.test(slug);
   }
 
   function createToolRail() {
     const rail = document.createElement('nav');
     rail.className = 'tool-rail';
     rail.setAttribute('aria-label', 'Tool categories');
-    const paths = [
-      'M3 11 12 4l9 7v9H3z', 'M3 4h18v16H3z M3 16l6-5 4 3 4-5 4 5',
-      'M6 3h8l4 4v14H6z M9 12h6m-6 4h6', 'M4 5h16v14H4z M4 10h16m-8 0v9',
-      'm8 6-5 6 5 6m8-12 5 6-5 6', 'M4 5h16m-8 0v14m-4 0h8',
-      'M12 3 3 12l9 9 9-9z M8 12h8', 'M3 7h7l2 3h9v10H3z',
-      'M4 4h16v16H4z M8 8h8m-8 4h8m-8 4h4', 'M4 7h16v13H4z M8 7V4h8v3',
-      'M3 5h18v12H9l-4 3v-3H3z', 'm12 3 8 4v5c0 5-8 9-8 9s-8-4-8-9V7z',
-      'M4 5h16v14H4z m6 4 5 3-5 3z', 'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',
+    const entries = [
+      {label: 'Home', href: '/', icon: 'M3 11 12 4l9 7v9H3z M9 20v-7h6v7'},
+      ...featuredCategories,
     ];
-    const entries = [['Home', '/'], ...categories, ['All tools', '/all-tools/']];
-    entries.forEach(([label, href], index) => {
+    for (const {label, href, icon} of entries) {
       const link = document.createElement('a');
       link.href = href;
-      link.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[index]}"/></svg><span>${label}</span>`;
+      link.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg><span>${label}</span>`;
       link.title = label;
       rail.append(link);
-    });
+    }
     return rail;
   }
 
@@ -323,6 +334,21 @@
       const source = await readDirectory();
       const groups = [...source.querySelectorAll('#catalog section[data-category]')];
       if (!groups.length) return;
+      const media = groups.find(group => group.dataset.category === 'media');
+      if (media) {
+        for (const key of ['video', 'audio']) {
+          const group = media.cloneNode(true);
+          group.dataset.category = key;
+          for (const entry of group.querySelectorAll('li a')) {
+            if (!belongsToMedia(entry, key)) entry.closest('li').remove();
+          }
+          groups.push(group);
+        }
+      }
+      for (const count of section.closest('.start-page').querySelectorAll('[data-feature-count]')) {
+        const group = groups.find(item => item.dataset.category === count.dataset.featureCount);
+        if (group) count.textContent = group.querySelectorAll('li a').length;
+      }
       const tabs = document.createElement('div');
       tabs.className = 'start-tabs';
       const list = document.createElement('div');
@@ -364,13 +390,24 @@
       for (const group of groups) {
         const button = document.createElement('button');
         button.type = 'button';
-        button.textContent = categories.find(([, href]) => href === '/' + group.dataset.category + '/')?.[0] || group.dataset.category;
+        button.dataset.category = group.dataset.category;
+        button.textContent = featuredCategories.find(item => item.key === group.dataset.category)?.label || categories.find(([, href]) => href === '/' + group.dataset.category + '/')?.[0] || group.dataset.category;
         button.addEventListener('click', () => select(group, button));
         tabs.append(button);
       }
       section.querySelector('h2').after(tabs, list);
       const first = Math.max(0, groups.findIndex(group => group.dataset.category === 'images'));
-      select(groups[first], tabs.children[first]);
+      function selectFromHash() {
+        const key = location.hash.slice(1).replace(/-tools$/, '');
+        const index = ['video', 'audio'].includes(key) ? groups.findIndex(group => group.dataset.category === key) : -1;
+        const chosen = index < 0 ? first : index;
+        select(groups[chosen], tabs.children[chosen]);
+        if (index >= 0) section.scrollIntoView({block:'start'});
+      }
+      selectFromHash();
+      window.addEventListener('hashchange', () => {
+        if (section.isConnected && /^#(?:audio|video)-tools$/.test(location.hash)) selectFromHash();
+      });
     } catch {
       // The full directory link remains available if the inline catalog is offline.
     }
@@ -383,9 +420,9 @@
     page.className = 'start-page';
     page.innerHTML = `
       <section class="start-intro"><h1>File tools that never upload your files</h1>
-      <p>Work with images, PDFs, text and data. Local tools process files on this device.</p>
-      <button class="start-search" type="button" aria-haspopup="dialog"><span>Search tools</span><kbd aria-hidden="true">Ctrl K</kbd></button></section>
-      <aside class="start-sponsors" aria-label="Sponsors"><div><strong>SUPPORTED BY</strong><a href="https://buymeacoffee.com/amangautam">Buy Me a Coffee</a><a href="https://x.com/BuildByAman/">Advertise ↗</a></div>
+      <p>Photos, PDF, video and audio, all processed in your browser. <strong>Your files stay on your device.</strong></p>
+      <button class="start-search" aria-label="Search tools" type="button" aria-haspopup="dialog"><span aria-hidden="true">Search tools, e.g. compress, merge, resize</span><kbd aria-hidden="true">Ctrl K</kbd></button></section>
+      <aside class="start-sponsors" aria-label="Sponsors"><div><strong>SUPPORTED BY</strong><a href="https://x.com/BuildByAman/">Advertise ↗</a></div>
       <ul aria-label="Sponsors">${'<li><a href="https://x.com/BuildByAman/"><span aria-hidden="true">+</span>Your logo here</a></li>'.repeat(12)}</ul></aside>
       <nav class="start-categories" aria-label="Categories"></nav>
       <section><h2>Most used</h2><div class="start-tools"></div></section>
@@ -396,20 +433,14 @@
       </div></section>
       <button class="start-workspace" type="button" aria-expanded="false">Open file workspace</button>`;
     const cards = page.querySelector('.start-categories');
-    for (const [name, href] of categories) {
-      const preview = dashboard.querySelector('[aria-labelledby="cats-h"] li > a[href="' + href + '"]');
+    for (const {label, key, href, icon, tools} of featuredCategories) {
       const card = document.createElement('a');
       card.href = href;
-      const icon = preview?.querySelector('svg')?.cloneNode(true);
-      if (icon) card.append(icon);
-      const heading = document.createElement('h2');
-      heading.textContent = name;
-      card.append(heading);
-      for (const link of preview?.parentElement.querySelectorAll('.category-preview a') || []) {
-        const sample = document.createElement('small');
-        sample.textContent = '→ ' + link.textContent;
-        card.append(sample);
-      }
+      card.dataset.feature = key;
+      card.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>
+        <h2><span>${label}</span> <span class="feature-count" data-feature-count="${key}"></span></h2>
+        ${tools.map(([name]) => `<small>→ <span>${name}</span></small>`).join('')}
+        <strong class="feature-action">All ${label.toLowerCase()} tools →</strong>`;
       cards.append(card);
     }
     const popular = page.querySelector('.start-tools');
@@ -450,7 +481,8 @@
     toolRail ||= createToolRail();
     if (!toolRail.isConnected) masthead.after(toolRail);
     for (const link of toolRail.children) {
-      const selected = new URL(link.href).pathname === section;
+      const target = new URL(link.href);
+      const selected = !link.classList.contains('rail-brand') && (target.hash ? target.hash === location.hash : target.pathname === section && (!location.hash || section !== '/'));
       if (selected && !link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'page');
       else if (!selected && link.hasAttribute('aria-current')) link.removeAttribute('aria-current');
     }

@@ -60,7 +60,7 @@ function samplePdf() {
         return bounds.left >= 0 && bounds.right <= innerWidth + 1 && bounds.bottom <= innerHeight + 1;
       }), true);
       await page.locator('.start-page').waitFor();
-      assert.equal(await page.locator('.start-categories a').count(), 12);
+      assert.equal(await page.locator('.start-categories a').count(), 4);
       await page.locator('.start-workspace').click();
       const hero = page.locator('.workspace-dashboard section[aria-label=ihatetool]');
       const drop = hero.locator(':scope > .workspace-file-drop');
@@ -69,7 +69,7 @@ function samplePdf() {
       const sponsors = page.locator('.start-sponsors');
       assert.equal(await sponsors.locator('li a').count(), 12);
       assert.equal(await sponsors.getByRole('link', {name: /Advertise/}).getAttribute('href'), 'https://x.com/BuildByAman/');
-      assert.equal(await sponsors.getByRole('link', {name: 'Buy Me a Coffee'}).getAttribute('href'), 'https://buymeacoffee.com/amangautam');
+      assert.equal(await page.locator('.rail-donate').getAttribute('href'), 'https://buymeacoffee.com/amangautam');
       const overflow = await page.locator('body').evaluate(el => el.scrollWidth > innerWidth);
       assert.equal(overflow, false, String(width));
       const columns = await hero.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
@@ -144,7 +144,7 @@ function samplePdf() {
     await page.keyboard.press('Escape');
     await page.getByRole('dialog', { name: 'Search tools' }).waitFor({ state: 'hidden' });
     const categoryRail = page.getByRole('navigation', { name: 'Tool categories' });
-    assert.equal(await categoryRail.getByRole('link').count(), 14);
+    assert.equal(await categoryRail.getByRole('link').count(), 5);
     await page.locator('.masthead-menu summary').click();
     await page.locator('.masthead-sidebar').click();
     const sidebar = page.getByRole('complementary', { name: 'Main navigation' });
