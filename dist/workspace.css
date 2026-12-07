@@ -171,7 +171,7 @@ aside[aria-label="Main navigation"] a[aria-current="page"] {
 }
 #main .workspace-dashboard section[aria-label="ihatetool"] .workspace-file-drop[data-over] { background: var(--active); }
 #main .workspace-dashboard .workspace-file-drop [aria-label="Supported kinds"] li,
-#main .workspace-dashboard .workspace-file-drop [aria-hidden="true"] + span {
+#main .workspace-dashboard .workspace-file-drop > div > div:first-child > .dropzone-icon + span {
   border-color: var(--edge);
   background-color: var(--surface-2);
   color: inherit;
@@ -505,7 +505,7 @@ aside[aria-label="Main navigation"] > div:last-child [data-support-link]:hover {
 }
 #main .workspace-dashboard [aria-labelledby="quick-h"] > ul a:hover { background: var(--hover); }
 #main .workspace-dashboard :is(.stripes, .grid-paper) { background-image: none; }
-#main .workspace-dashboard .workspace-file-drop [aria-hidden="true"] + span,
+#main .workspace-dashboard .workspace-file-drop > div > div:first-child > .dropzone-icon + span,
 #main .workspace-dashboard .workspace-file-drop [aria-label="Supported kinds"] { display: none; }
 #main .workspace-dashboard section[aria-label="ihatetool"] .workspace-file-drop {
   background: var(--paper-2);

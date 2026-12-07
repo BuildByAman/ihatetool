@@ -1469,3 +1469,42 @@ dialog:has(> .tool-search-content)::backdrop {background:#0009;backdrop-filter:b
   box-shadow:none;
 }
 .layout-tool #main > div.h-full > section details summary {font-weight:600;}
+
+/* Detected-file preview and tool chooser. */
+#main .workspace-dashboard .workspace-file-drop:has(button.anim-rise.group) {
+  background:var(--paper);
+  border-style:solid;
+}
+.workspace-file-drop button.anim-rise.group {
+  min-height:44px;
+  height:auto;
+  min-width:0;
+  padding:8px 10px;
+  border:1px solid var(--edge);
+  border-radius:9px;
+  background:var(--surface);
+  color:var(--ink);
+  box-shadow:none;
+}
+.workspace-file-drop button.anim-rise.group:is(:hover,:focus-visible),
+.workspace-file-drop button.anim-rise.group:has(kbd) {
+  border-color:var(--accent);
+  background:var(--active);
+  color:var(--ink);
+}
+.workspace-file-drop button.anim-rise.group > span:not([aria-hidden]) {
+  flex:1;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.workspace-file-drop button.anim-rise.group > :first-child {
+  background:var(--paper-2);
+  border:0;
+  color:var(--accent);
+}
+.workspace-file-drop button.anim-rise.group kbd {
+  color:var(--ink-2);
+  background:var(--surface);
+  border:1px solid var(--edge);
+  box-shadow:none;
+}

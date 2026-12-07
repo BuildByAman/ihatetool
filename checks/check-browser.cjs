@@ -121,6 +121,21 @@ function samplePdf() {
     await page.getByRole('textbox', { name: 'Text to analyze' }).fill('one two three');
     console.log('320px compact search, keyboard close and tool navigation passed');
 
+    for (const [width, theme] of [[320, 'dark'], [1440, 'light']]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(origin, { waitUntil: 'networkidle' });
+      await page.locator('html').evaluate((element, value) => element.dataset.theme = value, theme);
+      await page.locator('.start-workspace').click();
+      const fileWorkspace = page.locator('.workspace-file-drop');
+      await fileWorkspace.locator('input[type=file]').setInputFiles(path.join(dist, 'logo.png'));
+      const resize = fileWorkspace.locator('button').filter({ hasText: 'Image Resizer' });
+      await resize.waitFor();
+      assert.ok(await resize.getByText('Image Resizer', { exact: true }).isVisible());
+      await resize.click();
+      await page.waitForURL(origin + '/tools/image-resize/');
+    }
+    console.log('Detected image labels and tool handoff passed in light and dark');
+
     await page.setViewportSize({ width: 393, height: 852 });
     await page.goto(origin + '/data/', { waitUntil: 'networkidle' });
     await page.getByRole('textbox', { name: 'Filter Data tools' }).fill('JSON Formatter');
