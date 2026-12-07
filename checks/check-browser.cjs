@@ -54,7 +54,7 @@ function samplePdf() {
     for (const width of [320, 393, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(origin, { waitUntil: 'networkidle' });
-      assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(244, 243, 246)');
+      assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(250, 250, 250)');
       assert.equal(await page.locator('#main').evaluate(el => {
         const bounds = el.getBoundingClientRect();
         return bounds.left >= 0 && bounds.right <= innerWidth + 1 && bounds.bottom <= innerHeight + 1;
@@ -88,7 +88,7 @@ function samplePdf() {
       const mastheadBox = await masthead.boundingBox();
       assert.ok(mastheadBox.x >= -1 && mastheadBox.x + mastheadBox.width <= width + 1);
       await masthead.locator('.masthead-menu summary').click();
-      const browseLinks = masthead.getByRole('link', { name: 'All tools', exact: true });
+      const browseLinks = masthead.locator('.masthead-menu').getByRole('link', { name: 'All tools', exact: true });
       assert.equal(await browseLinks.getAttribute('href'), '/all-tools/');
       assert.ok(await browseLinks.isVisible());
       await page.keyboard.press('Escape');
@@ -98,6 +98,11 @@ function samplePdf() {
       assert.equal(await footer.getByRole('link', { name: 'Microsoft Store' }).getAttribute('href'), 'https://apps.microsoft.com/detail/9P3RWFQ5TPCV');
       const footerBox = await footer.boundingBox();
       assert.ok(footerBox.x >= -1 && footerBox.x + footerBox.width <= width + 1);
+      if (width === 1440) {
+        await footer.getByRole('link', { name: 'Back to top' }).click();
+        assert.equal(await masthead.locator('.masthead-brand').evaluate(el => document.activeElement === el), true);
+        assert.equal(await footer.evaluate(el => el.parentElement.scrollTop), 0);
+      }
       if (width === 393 || width === 1440) {
         await cta.click();
         await page.getByRole('dialog').waitFor({ timeout: 5000 });

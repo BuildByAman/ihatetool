@@ -1,56 +1,58 @@
 /* Shared surfaces, controls and page layouts. */
 :root, html[data-theme="light"] {
-  --paper: #f4f3f6;
-  --paper-2: #f9f8fb;
+  --paper: #fafafa;
+  --paper-2: #f4f4f5;
   --surface: #fff;
-  --surface-2: #eeebf2;
+  --surface-2: #f4f4f5;
   --field: #fff;
-  --ink: #24202c;
-  --ink-rgb: 36 32 44;
-  --ink-2: #494252;
-  --ink-3: #655e70;
-  --ink-4: #736c7e;
-  --edge: #ded9e4;
-  --edge-strong: #aaa2b4;
-  --line-soft: #e7e2ec;
-  --line-mid: #d9d2e1;
-  --hover: #eeeaf4;
-  --active: #e8dff4;
-  --accent: #55357e;
+  --ink: #18181b;
+  --ink-rgb: 24 24 27;
+  --ink-2: #3f3f46;
+  --ink-3: #52525b;
+  --ink-4: #71717a;
+  --edge: #e4e4e7;
+  --edge-strong: #d4d4d8;
+  --line-soft: #e4e4e7;
+  --line-mid: #d4d4d8;
+  --hover: #f4f4f5;
+  --active: #fef9c3;
+  --accent: #a16207;
   --accent-fg: #fff;
-  --focus: #73529f;
-  --mint: #e4d9f3;
+  --focus: #854d0e;
+  --mint: #fef9c3;
+  --signal: #facc15;
+  --signal-ink: #18181b;
 }
 html[data-theme="dark"] {
-  --paper: #1a1720;
-  --paper-2: #211d28;
-  --surface: #272330;
-  --surface-2: #322c3d;
-  --field: #211d28;
-  --ink: #f3eef8;
-  --ink-rgb: 243 238 248;
-  --ink-2: #e2d9ec;
-  --ink-3: #c2b7cf;
-  --ink-4: #aea2bc;
-  --edge: #464052;
-  --edge-strong: #746780;
-  --line-soft: #3b3447;
-  --line-mid: #544a62;
-  --hover: #332940;
-  --active: #423252;
-  --accent: #d4b5fc;
-  --accent-fg: #261738;
-  --focus: #d4b5fc;
-  --mint: #d4b5fc;
+  --paper: #09090b;
+  --paper-2: #09090b;
+  --surface: #18181b;
+  --surface-2: #27272a;
+  --field: #18181b;
+  --ink: #fafafa;
+  --ink-rgb: 250 250 250;
+  --ink-2: #d4d4d8;
+  --ink-3: #a1a1aa;
+  --ink-4: #a1a1aa;
+  --edge: #27272a;
+  --edge-strong: #3f3f46;
+  --line-soft: #27272a;
+  --line-mid: #3f3f46;
+  --hover: #27272a;
+  --active: #2b2405;
+  --accent: #facc15;
+  --accent-fg: #18181b;
+  --focus: #fde047;
+  --mint: #fde047;
 }
 :root, html[data-theme] {
   --r: 8px;
   --r-lg: 14px;
-  --shadow-color: #21133321;
-  --sh-sm: 0 1px 2px #21133312;
-  --sh: 0 1px 3px #21133319;
-  --sh-lg: 0 8px 24px #21133315;
-  --sh-xl: 0 13px 32px #21133320;
+  --shadow-color: #0002;
+  --sh-sm: 0 1px 2px #0001;
+  --sh: 0 1px 3px #0002;
+  --sh-lg: 0 8px 24px #0002;
+  --sh-xl: 0 13px 32px #0003;
 }
 body { font-size: 14px; }
 :where(button, a, input, select, textarea):focus-visible {
@@ -676,3 +678,133 @@ body.site-chrome-ready {
     padding-inline-end: .45rem;
   }
 }
+
+/* The dashboard groups the introduction, file launcher and supporters. */
+#main .workspace-dashboard {
+  max-width: 1280px;
+  gap: clamp(1.7rem, 4vw, 3.5rem);
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: clamp(.5rem, 3vw, 2.5rem) 0 0;
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] > div:first-child {
+  padding: 0;
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] h1 {
+  font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] .workspace-file-drop {
+  border: 1px solid var(--edge-strong);
+  border-radius: 12px;
+  background: var(--surface);
+}
+#main .workspace-dashboard .workspace-file-drop .dropzone-icon {
+  color: var(--signal-ink);
+  background: var(--signal);
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] .workspace-sponsors {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: .65rem 1rem;
+  padding: .8rem;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.workspace-sponsors .sponsor-slots { min-width: 0; }
+.workspace-sponsors .sponsor-card {
+  min-height: 2.6rem;
+  background: var(--paper-2);
+  border-color: var(--edge-strong);
+}
+.workspace-sponsors .sponsor-contact { color: var(--ink); margin: 0; }
+#main .workspace-dashboard [aria-labelledby="quick-h"] > ul a,
+#main .workspace-dashboard [aria-labelledby="cats-h"] > ul a {
+  min-height: 58px;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  box-shadow: none;
+}
+#main .workspace-dashboard [aria-labelledby="cats-h"] > ul a:hover {
+  border-color: var(--accent);
+  background: var(--paper-2);
+}
+aside:is([aria-label="Main navigation"],[class*="sidebar-width"]) {
+  background: var(--paper-2);
+}
+aside:is([aria-label="Main navigation"],[class*="sidebar-width"]) [aria-current="page"] {
+  color: var(--accent);
+}
+.site-chrome-ready > .site-masthead {
+  background: var(--paper);
+}
+.masthead-nav { display: flex; align-items: center; gap: .4rem; }
+.masthead-directory {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding-inline: .65rem;
+  color: var(--ink-2);
+  font-weight: 700;
+}
+.masthead-directory:hover { color: var(--accent); }
+.masthead-search {
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.site-end {
+  border-radius: 0;
+  border-block-start: 1px solid var(--edge);
+  background: var(--paper-2);
+  color: var(--ink);
+  margin-block-end: 0;
+}
+.site-end-intro p, .site-end nav > div a, .site-end-meta { color: var(--ink-3); }
+.site-end-install, .site-end-meta { border-color: var(--edge-strong); }
+.site-end-install:hover, .site-end a:hover { color: var(--accent); }
+.site-end a:focus-visible { outline-color: var(--focus); }
+.site-end-brand::before {
+  content: "";
+  display: inline-block;
+  width: .24em;
+  height: .66em;
+  margin-inline-end: .28em;
+  background: var(--signal);
+}
+.site-end-top { margin-inline-start: auto; }
+@media (max-width: 1023px) {
+  #main .workspace-dashboard section[aria-label="ihatetool"] .workspace-sponsors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .masthead-directory { display: none; }
+  .site-end-top { margin-inline-start: 0; }
+}
+
+/* File launcher markup supplies its own paper colors. Inherit the site palette. */
+:root, html[data-theme="light"] {
+  --launcher-paper: #fafafa;
+  --launcher-surface: #fff;
+  --launcher-ink: #18181b;
+  --launcher-ink-rgb: 24 24 27;
+}
+html[data-theme="dark"] {
+  --launcher-paper: #09090b;
+  --launcher-surface: #18181b;
+  --launcher-ink: #fafafa;
+  --launcher-ink-rgb: 250 250 250;
+}
+#main .workspace-dashboard section[aria-label="ihatetool"] .workspace-file-drop {
+  --ink: var(--launcher-ink);
+  --ink-rgb: var(--launcher-ink-rgb);
+  --paper: var(--launcher-paper);
+  --surface: var(--launcher-surface);
+  color: var(--launcher-ink);
+}
+.workspace-sponsors h2 { margin: 0; }

@@ -3,6 +3,7 @@
 
   const names = { en: 'English', zh: '简体中文', ja: '日本語', fr: 'Français', ar: 'العربية' };
   const labels = { en: 'Language', zh: '语言', ja: '言語', fr: 'Langue', ar: 'اللغة' };
+  const topLabels = { en: 'Back to top', zh: '返回顶部', ja: 'ページ上部へ', fr: 'Retour en haut', ar: 'العودة إلى الأعلى' };
   const codes = new Set(window.ihatetoolLanguageCodes);
   const internal = new Set([
     'about', 'all-tools', 'business', 'contact', 'data', 'design', 'developer',
@@ -85,6 +86,7 @@
         <span translate="no">ihatetool</span>
       </a>
       <nav class="masthead-nav" aria-label="Website navigation">
+        <a class="masthead-directory" href="/all-tools/">All tools</a>
         <details class="masthead-menu">
           <summary>Browse</summary>
           <div class="masthead-panel">
@@ -150,7 +152,17 @@
         <p><span>Made by</span> <span translate="no">Aman Gautam</span></p>
         <a href="https://x.com/BuildByAman/" translate="no" dir="ltr">@BuildByAman</a>
         <a href="mailto:aman@ihatetool.site?subject=ihatetool" translate="no">aman@ihatetool.site</a>
+        <a class="site-end-top" href="#main" translate="no"><span>Back to top</span> <span aria-hidden="true">↑</span></a>
       </div>`;
+    element.querySelector('.site-end-top').addEventListener('click', event => {
+      event.preventDefault();
+      const main = document.getElementById('main');
+      const scroller = main?.querySelector(':scope > div.h-full.overflow-y-auto') || main;
+      scroller?.scrollTo({ top: 0 });
+      window.scrollTo({ top: 0 });
+      const brand = document.querySelector('.masthead-brand');
+      brand?.focus({ preventScroll: true });
+    });
     return element;
   }
 
@@ -167,6 +179,9 @@
     document.body.classList.add('site-chrome-ready');
     const scroller = main.querySelector(':scope > div.h-full.overflow-y-auto') || main;
     siteFooter ||= createSiteFooter();
+    const topLabel = siteFooter.querySelector('.site-end-top span');
+    const topText = topLabels[split(location.pathname)[0]] || topLabels.en;
+    if (topLabel.textContent !== topText) topLabel.textContent = topText;
     if (siteFooter.parentElement !== scroller || scroller.lastElementChild !== siteFooter) scroller.append(siteFooter);
     for (const [code, link] of choices) {
       const url = new URL(location.href);
