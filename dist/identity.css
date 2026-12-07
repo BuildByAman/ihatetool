@@ -1508,3 +1508,29 @@ dialog:has(> .tool-search-content)::backdrop {background:#0009;backdrop-filter:b
   border:1px solid var(--edge);
   box-shadow:none;
 }
+
+/* The legacy accent card defines its own light-only text palette. */
+.layout-category #main header.card-accent {
+  --ink:var(--launcher-ink);
+  --ink-rgb:var(--launcher-ink-rgb);
+  --ink-2:var(--category-description);
+  display:block;
+}
+:root {--category-description:#3f3f46;}
+html[data-theme="dark"] {--category-description:#d4d4d8;}
+.layout-category #main header.card-accent .local-note {color:var(--ink-2);}
+.layout-category #main header.card-accent > div > span:first-child {
+  background:var(--surface-2);
+  border:1px solid var(--edge);
+  color:var(--launcher-ink);
+}
+.layout-category #main section[aria-labelledby="featured-h"] > div:has(a) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));
+}
+.layout-category #main section[aria-labelledby="featured-h"] a {min-width:0;}
+.layout-category #main section[aria-labelledby="featured-h"] h3 {
+  min-width:0;
+  font-size:clamp(1rem,1.45vw,1.3rem);
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
