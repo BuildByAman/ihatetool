@@ -238,6 +238,7 @@
       link.href = href;
       link.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg><span>${label}</span>`;
       link.title = label;
+      link.dataset.railCategory = label.toLowerCase();
       rail.append(link);
     }
     return rail;
@@ -248,7 +249,7 @@
     element.className = 'site-end';
     element.innerHTML = `
       <div class="site-end-intro">
-        <p>Local file processing.</p>
+        <p><span class="footer-heart" aria-hidden="true">♡</span> ihatetool runs in your browser. Help keep it free.</p>
         <a class="site-end-donate" href="https://buymeacoffee.com/amangautam" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
       </div>
       <nav class="site-end-directory" aria-label="Tools">
@@ -353,6 +354,10 @@
       tabs.className = 'start-tabs';
       const list = document.createElement('div');
       list.className = 'start-tool-groups';
+      const filters = document.createElement('div');
+      filters.className = 'start-subfilters';
+      filters.setAttribute('role', 'group');
+      filters.setAttribute('aria-label', 'Tool groups');
       function select(group, current) {
         for (const button of tabs.children) button.setAttribute('aria-pressed', String(button === current));
         const links = [...group.querySelectorAll('li a')].map(original => {
@@ -378,13 +383,38 @@
           sections.get(name).push(link);
         }
         list.replaceChildren();
+        filters.replaceChildren();
         for (const [name, tools] of sections) {
+          const block = document.createElement('section');
           const title = document.createElement('h3');
           title.textContent = name;
           const grid = document.createElement('div');
           grid.className = 'start-tools';
+          const symbol = {
+            Convert: 'M3 7h17l-4-4m4 4-4 4M21 17H4l4-4m-4 4 4 4',
+            Compress: 'M4 4l6 6m0-5v5H5m15-6-6 6m0-5v5h5M4 20l6-6m-5 0h5v5m10 1-6-6m5 0h-5v5',
+            'Resize & crop': 'M6 3v15h15M3 6h15v15',
+            Privacy: 'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z',
+          }[name] || featuredCategories.find(item => item.key === group.dataset.category)?.icon || 'M5 4h14v16H5z M8 8h8m-8 4h8m-8 4h5';
+          for (const tool of tools) {
+            tool.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${symbol}"/></svg>`);
+          }
           grid.append(...tools);
-          list.append(title, grid);
+          block.append(title, grid);
+          list.append(block);
+        }
+        if (sections.size > 1) {
+          for (const [index, label] of ['All', ...sections.keys()].entries()) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = label;
+            button.setAttribute('aria-pressed', String(index === 0));
+            button.addEventListener('click', () => {
+              for (const option of filters.children) option.setAttribute('aria-pressed', String(option === button));
+              for (const [i, block] of [...list.children].entries()) block.hidden = index !== 0 && i !== index - 1;
+            });
+            filters.append(button);
+          }
         }
       }
       for (const group of groups) {
@@ -392,10 +422,12 @@
         button.type = 'button';
         button.dataset.category = group.dataset.category;
         button.textContent = featuredCategories.find(item => item.key === group.dataset.category)?.label || categories.find(([, href]) => href === '/' + group.dataset.category + '/')?.[0] || group.dataset.category;
+        const icon = featuredCategories.find(item => item.key === group.dataset.category)?.icon;
+        if (icon) button.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>`);
         button.addEventListener('click', () => select(group, button));
         tabs.append(button);
       }
-      section.querySelector('h2').after(tabs, list);
+      section.querySelector('.catalog-intro').after(tabs, filters, list);
       const first = Math.max(0, groups.findIndex(group => group.dataset.category === 'images'));
       function selectFromHash() {
         const key = location.hash.slice(1).replace(/-tools$/, '');
@@ -426,10 +458,14 @@
       <ul aria-label="Sponsors">${'<li><a href="https://x.com/BuildByAman/"><span aria-hidden="true">+</span>Your logo here</a></li>'.repeat(12)}</ul></aside>
       <nav class="start-categories" aria-label="Categories"></nav>
       <section><h2>Most used</h2><div class="start-tools"></div></section>
-      <section><h2>All tools</h2><a class="start-directory" href="/all-tools/">Browse 546 tools →</a></section>
+      <section><h2>All tools <span class="feature-count">546 tools</span></h2><p class="catalog-intro">Find tools for photos, PDFs, video, audio and more.</p><a class="start-directory" href="/all-tools/">Browse 546 tools →</a></section>
       <section class="start-faq"><h2>Frequently asked questions</h2><div>
         <details open><summary>Where are my files processed?</summary><p>Local tools process the files you select in your browser. See the <a href="/privacy/">privacy policy</a> for details about network requests.</p></details>
         <details open><summary>How do I find a tool?</summary><p>Search by name, choose a category, or browse the <a href="/all-tools/">full directory</a>.</p></details>
+        <details open><summary>Does it work offline?</summary><p>The tool page and its assets need to load first. Local processing can continue once the required assets are available.</p></details>
+        <details open><summary>Do I need an account?</summary><p>You can open and use the tools without creating an ihatetool account.</p></details>
+        <details open><summary>Can I use the tools on my phone?</summary><p>Yes. File size and format support depend on your device and browser.</p></details>
+        <details open><summary>Where can I report a problem?</summary><p>Use the <a href="/contact/">contact page</a> and include the tool name and browser.</p></details>
       </div></section>
       <button class="start-workspace" type="button" aria-expanded="false">Open file workspace</button>`;
     const cards = page.querySelector('.start-categories');
@@ -486,6 +522,7 @@
       if (selected && !link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'page');
       else if (!selected && link.hasAttribute('aria-current')) link.removeAttribute('aria-current');
     }
+    document.body.classList.toggle('layout-category', categories.some(([, href]) => href === path));
     document.body.classList.toggle('layout-home', path === '/');
     document.body.classList.toggle('layout-tool', path.startsWith('/tools/'));
     document.body.classList.toggle('layout-wide-tool', /^\/tools\/[^/]*(editor|studio|designer|maker|builder)[^/]*\//.test(path));

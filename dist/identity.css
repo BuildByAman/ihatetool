@@ -1304,3 +1304,49 @@ html:not([data-theme=dark]) .start-categories [data-feature=audio] {--tile-accen
   .feature-action {display:none;}
   .start-categories h2 {margin:0;}
 }
+
+/* Category-specific navigation and tool surfaces */
+.tool-rail a {--rail-accent:var(--accent);border:1px solid transparent;border-radius:10px;}
+.tool-rail a[data-rail-category=pdf],.start-tabs button[data-category=pdf] {--rail-accent:#e85c66;}
+.tool-rail a[data-rail-category=video],.start-tabs button[data-category=video] {--rail-accent:#539cff;}
+.tool-rail a[data-rail-category=audio],.start-tabs button[data-category=audio] {--rail-accent:#24c991;}
+.tool-rail a svg {color:var(--rail-accent);width:20px;height:20px;stroke-width:1.65;}
+.tool-rail a:is(:hover,:focus-visible) {color:var(--rail-accent);border-color:var(--rail-accent);background:color-mix(in srgb,var(--rail-accent) 9%,var(--paper));}
+.tool-rail a[aria-current=page] {color:var(--rail-accent);background:color-mix(in srgb,var(--rail-accent) 15%,var(--paper));}
+@media(min-width:1024px) {
+  .site-chrome-ready .tool-rail {padding-inline:10px;}
+  .site-masthead .masthead-search {background:transparent;border-color:transparent;}
+  .site-masthead .masthead-search:hover {background:var(--surface);border-color:var(--edge);}
+}
+.start-tabs {gap:3px;overflow-x:auto;flex-wrap:nowrap;}
+.start-tabs button {background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;white-space:nowrap;padding:10px 13px;}
+.start-tabs button[aria-pressed=true] {background:transparent;border-color:var(--rail-accent,var(--accent));color:var(--ink);}
+.start-subfilters {display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;}
+.start-subfilters button {border:1px solid var(--edge);border-radius:999px;padding:5px 12px;color:var(--ink-3);}
+.start-subfilters button[aria-pressed=true] {background:var(--accent);color:var(--accent-fg);border-color:var(--accent);}
+.start-tool-groups .start-tools svg {width:21px;height:21px;padding:0;background:transparent;color:var(--ink-3);stroke:currentColor;stroke-width:1.7;fill:none;}
+.start-tool-groups .start-tools a:is(:hover,:focus-visible) svg {color:var(--accent);}
+.start-tool-groups h3 {margin-top:34px;}
+.layout-category #main header.card-accent {background:transparent!important;color:var(--ink)!important;border:0;box-shadow:none;padding:0 0 20px;}
+.layout-category #main header.card-accent > :is(svg,.label) {display:none;}
+.layout-category #main header.card-accent h1 {font-size:clamp(1.75rem,4vw,2rem);font-weight:700;letter-spacing:-.025em;line-height:1.18;}
+.layout-category #main header.card-accent h1 + p {color:var(--ink-2);font-size:.95rem;font-weight:400;}
+.layout-category #main section[aria-labelledby=featured-h] a {background:var(--surface);box-shadow:none;border-color:var(--edge);}
+.layout-category #main section[aria-labelledby=featured-h] a:hover {border-color:var(--accent);}
+.layout-tool #main .anim-workspace > header h1 {font-weight:700;}
+.layout-tool #main .anim-workspace > header > div:nth-child(2) > :is(svg,span:first-child) {display:none;}
+.layout-tool #main .anim-workspace[data-cat=social] :is(textarea,input[type=checkbox]) {accent-color:var(--accent);font-weight:400;}
+.layout-tool #main .anim-workspace[data-cat=social] textarea {font-size:.875rem;line-height:1.65;}
+.catalog-intro {color:var(--ink-2);margin:0 0 22px;}
+.start-directory {display:table;margin:24px auto 0;}
+.start-faq > div {align-items:stretch;}
+.start-faq details {align-self:stretch;padding:20px;border-radius:14px;}
+.start-faq summary {list-style:none;}
+.start-faq summary::-webkit-details-marker {display:none;}
+.start-faq p {line-height:1.65;}
+.site-end .site-end-intro {padding-bottom:24px;}
+.site-end-directory,.site-end-support {padding-block:6px;}
+.footer-heart {color:var(--accent);font-size:1.25rem;margin-inline-end:8px;}
+.start-tabs button {display:inline-flex;align-items:center;gap:8px;}
+.start-tabs button svg {width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;}
+.start-tabs button[aria-pressed=true] svg {color:var(--rail-accent,var(--accent));}
