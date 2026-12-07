@@ -50,6 +50,26 @@
     return url;
   }
 
+  function loadDictionary(code) {
+    if (code === 'en') return Promise.resolve({});
+    if (!translations.has(code)) {
+      translations.set(code, fetch('/locales/' + code + '.json').then(response => {
+        if (!response.ok) throw new Error('Bundled translation unavailable');
+        return response.json();
+      }).catch(error => {
+        translations.delete(code);
+        throw error;
+      }));
+    }
+    return translations.get(code);
+  }
+
+  function warmDictionary(code) {
+    loadDictionary(code).catch(() => {});
+  }
+
+  warmDictionary(split(location.pathname)[0] || 'en');
+
   const menu = document.createElement('details');
   menu.className = 'language-header locale-menu';
   menu.translate = false;
@@ -64,6 +84,8 @@
     link.lang = code;
     link.dir = 'auto';
     link.hreflang = code;
+    link.addEventListener('pointerenter', () => warmDictionary(code));
+    link.addEventListener('focus', () => warmDictionary(code));
     link.addEventListener('click', event => {
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
@@ -631,19 +653,32 @@
     for (const element of document.querySelectorAll(textAttributes.map(name => '[' + name + ']').join(','))) {
       if (!element.closest(excluded)) for (const name of textAttributes) attribute(element, name);
     }
-    document.title = translation(originalTitle);
+    const title = translation(originalTitle);
+    if (document.title !== title) document.title = title;
     for (const [element, value] of descriptions) element.content = translation(value);
     paintedLocale = active !== 'en';
   }
 
   function schedule() {
-    clearTimeout(timer);
-    timer = setTimeout(paint, 70);
+    if (timer) return;
+    timer = requestAnimationFrame(() => {
+      timer = 0;
+      paint();
+    });
   }
 
   async function choose(code) {
     const current = ++generation;
+    let loaded;
+    try {
+      loaded = await loadDictionary(code);
+    } catch {
+      if (current === generation) toggle.title = 'Translation could not load. Select the language again to retry.';
+      return;
+    }
+    if (current !== generation) return;
     active = code;
+    dictionary = loaded;
     applyDocumentLanguage();
     toggle.textContent = code.toUpperCase();
     toggle.setAttribute('aria-label', labels[code]);
@@ -652,22 +687,9 @@
       if (choice === code) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     }
-    dictionary = {};
-    if (code !== 'en') {
-      if (!translations.has(code)) {
-        translations.set(code, fetch('/locales/' + code + '.json').then(response => {
-          if (!response.ok) throw new Error('Bundled translation unavailable');
-          return response.json();
-        }).catch(() => {
-          translations.delete(code);
-          return {};
-        }));
-      }
-      const loaded = await translations.get(code);
-      if (current !== generation) return;
-      dictionary = loaded;
-    }
-    schedule();
+    if (timer) cancelAnimationFrame(timer);
+    timer = 0;
+    paint();
   }
 
   function init() {
