@@ -29,7 +29,7 @@
 
   function placeBadge() {
     const path = location.pathname.match(/^\/(?:(en|zh|ja|fr|ar)\/)?$/);
-    const hero = path && document.querySelector('.workspace-dashboard h1');
+    const hero = path && (document.querySelector('.start-intro h1') || document.querySelector('.workspace-dashboard h1'));
     if (!hero || !total) {
       if (badge.isConnected) badge.remove();
       return;
@@ -38,7 +38,7 @@
     const value = new Intl.NumberFormat(language).format(total);
     if (number.textContent !== value) number.textContent = value;
     if (label.textContent !== labels[language]) label.textContent = labels[language];
-    if (!badge.isConnected) (hero.nextElementSibling || hero).after(badge);
+    if (badge.parentElement !== hero.parentElement) (hero.nextElementSibling || hero).after(badge);
   }
 
   function refresh() {

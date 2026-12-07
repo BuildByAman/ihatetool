@@ -59,26 +59,17 @@ function samplePdf() {
         const bounds = el.getBoundingClientRect();
         return bounds.left >= 0 && bounds.right <= innerWidth + 1 && bounds.bottom <= innerHeight + 1;
       }), true);
+      await page.locator('.start-page').waitFor();
+      assert.equal(await page.locator('.start-categories a').count(), 12);
+      await page.locator('.start-workspace').click();
       const hero = page.locator('.workspace-dashboard section[aria-label=ihatetool]');
       const drop = hero.locator(':scope > .workspace-file-drop');
       await drop.waitFor();
-      const cta = page.getByRole('button', { name: 'Search tools', exact: true });
-      const sponsors = page.locator('.workspace-sponsors');
-      assert.equal(await sponsors.getByRole('heading').innerText(), 'Sponsors');
-      assert.equal(await sponsors.locator('.sponsor-slots a,.sponsor-slots img').count(), 0);
-      assert.equal(await sponsors.locator('.sponsor-contact').getAttribute('href'), 'https://x.com/BuildByAman/');
-      assert.equal(await sponsors.locator('.sponsor-card:empty').count(), 4);
-      assert.equal(await hero.locator('.workspace-sponsors').count(), 1);
-      const support = hero.getByRole('link', { name: 'Buy Me a Coffee' });
-      assert.equal(await support.isVisible(), true);
-      assert.equal(await support.getAttribute('href'), 'https://buymeacoffee.com/amangautam');
-      if (width < 768) {
-        const searchBox = await cta.boundingBox();
-        const supportBox = await support.boundingBox();
-        assert.ok(Math.abs(searchBox.y - supportBox.y) < 2, 'Hero actions share a row');
-        assert.ok(Math.abs(searchBox.width - supportBox.width) < 2, 'Hero actions have equal widths');
-        assert.ok(supportBox.x + supportBox.width <= width + 1, 'Support link stays inside the viewport');
-      }
+      const cta = page.locator('.start-search');
+      const sponsors = page.locator('.start-sponsors');
+      assert.equal(await sponsors.locator('li:empty').count(), 4);
+      assert.equal(await sponsors.getByRole('link', {name: /Advertise/}).getAttribute('href'), 'https://x.com/BuildByAman/');
+      assert.equal(await sponsors.getByRole('link', {name: 'Buy Me a Coffee'}).getAttribute('href'), 'https://buymeacoffee.com/amangautam');
       const overflow = await page.locator('body').evaluate(el => el.scrollWidth > innerWidth);
       assert.equal(overflow, false, String(width));
       const columns = await hero.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);

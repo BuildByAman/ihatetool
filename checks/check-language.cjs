@@ -68,6 +68,7 @@ const { chromium } = require('playwright');
       await page.goto(origin + '/');
       await menu.locator('summary').click();
       await menu.getByText(name, { exact: true }).click();
+      await page.locator(".start-workspace").click();
       await page.getByRole('button', { name: chooser, exact: true }).waitFor();
       assert.equal(page.url(), origin + '/' + code + '/');
       assert.equal(await page.locator('html').getAttribute('dir'), direction);

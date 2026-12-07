@@ -241,6 +241,97 @@
     }
   }
 
+  async function loadStartDirectory(section) {
+    try {
+      const response = await fetch('/all-tools/');
+      if (!response.ok) return;
+      const source = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const groups = [...source.querySelectorAll('#catalog section[data-category]')];
+      if (!groups.length) return;
+      const tabs = document.createElement('div');
+      tabs.className = 'start-tabs';
+      const list = document.createElement('div');
+      list.className = 'start-tools';
+      function select(group, current) {
+        for (const button of tabs.children) button.setAttribute('aria-pressed', String(button === current));
+        const links = [...group.querySelectorAll('li a')].map(original => {
+          const link = document.createElement('a');
+          link.href = original.getAttribute('href');
+          link.textContent = original.textContent;
+          return link;
+        });
+        list.replaceChildren(...links);
+      }
+      for (const group of groups) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = categories.find(([, href]) => href === '/' + group.dataset.category + '/')?.[0] || group.dataset.category;
+        button.addEventListener('click', () => select(group, button));
+        tabs.append(button);
+      }
+      section.querySelector('h2').after(tabs, list);
+      const first = Math.max(0, groups.findIndex(group => group.dataset.category === 'images'));
+      select(groups[first], tabs.children[first]);
+    } catch {
+      // The full directory link remains available if the inline catalog is offline.
+    }
+  }
+
+  function mountStartPage(main, scroller) {
+    const dashboard = main.querySelector('.workspace-dashboard');
+    if (!dashboard || scroller.querySelector('.start-page')) return;
+    const page = document.createElement('article');
+    page.className = 'start-page';
+    page.innerHTML = `
+      <section class="start-intro"><h1>File tools for your browser</h1>
+      <p>Work with images, PDFs, text and data. Local tools process files on this device.</p>
+      <button class="start-search" type="button" aria-haspopup="dialog"><span>Search tools</span><kbd aria-hidden="true">Ctrl K</kbd></button></section>
+      <aside class="start-sponsors" aria-label="Sponsors"><div><strong>SUPPORTED BY</strong><a href="https://buymeacoffee.com/amangautam">Buy Me a Coffee</a><a href="https://x.com/BuildByAman/">Advertise ↗</a></div>
+      <ul aria-label="Sponsors"><li></li><li></li><li></li><li></li></ul></aside>
+      <nav class="start-categories" aria-label="Categories"></nav>
+      <section><h2>Most used</h2><div class="start-tools"></div></section>
+      <section><h2>All tools</h2><a class="start-directory" href="/all-tools/">Browse 546 tools →</a></section>
+      <section class="start-faq"><h2>Frequently asked questions</h2><div>
+        <details><summary>Where are my files processed?</summary><p>Local tools process the files you select in your browser. See the <a href="/privacy/">privacy policy</a> for details about network requests.</p></details>
+        <details><summary>How do I find a tool?</summary><p>Search by name, choose a category, or browse the <a href="/all-tools/">full directory</a>.</p></details>
+      </div></section>
+      <button class="start-workspace" type="button" aria-expanded="false">Open file workspace</button>`;
+    const cards = page.querySelector('.start-categories');
+    for (const [name, href] of categories) {
+      const preview = dashboard.querySelector('[aria-labelledby="cats-h"] li > a[href="' + href + '"]');
+      const card = document.createElement('a');
+      card.href = href;
+      const icon = preview?.querySelector('svg')?.cloneNode(true);
+      if (icon) card.append(icon);
+      const heading = document.createElement('h2');
+      heading.textContent = name;
+      card.append(heading);
+      for (const link of preview?.parentElement.querySelectorAll('.category-preview a') || []) {
+        const sample = document.createElement('small');
+        sample.textContent = '→ ' + link.textContent;
+        card.append(sample);
+      }
+      cards.append(card);
+    }
+    const popular = page.querySelector('.start-tools');
+    for (const original of dashboard.querySelectorAll('[aria-labelledby="quick-h"] li > a')) {
+      const link = document.createElement('a');
+      link.href = original.href;
+      const icon = original.querySelector('svg')?.cloneNode(true);
+      if (icon) link.append(icon);
+      link.append(document.createTextNode(original.textContent.trim()));
+      popular.append(link);
+    }
+    page.querySelector('.start-search').addEventListener('click', () => dashboard.querySelector('.workspace-search').click());
+    page.querySelector('.start-workspace').addEventListener('click', event => {
+      const open = main.classList.toggle('file-workspace-open');
+      event.currentTarget.setAttribute('aria-expanded', String(open));
+      if (open) dashboard.querySelector('.workspace-file-drop').scrollIntoView({block:'start'});
+    });
+    dashboard.before(page);
+    loadStartDirectory(page.querySelector('.start-directory').parentElement);
+  }
+
   function mount() {
     if (local) return;
     const main = document.getElementById('main');
@@ -266,7 +357,10 @@
     document.body.classList.toggle('layout-tool', path.startsWith('/tools/'));
     document.body.classList.toggle('layout-wide-tool', /^\/tools\/[^/]*(editor|studio|designer|maker|builder)[^/]*\//.test(path));
     const scroller = main.querySelector(':scope > div.h-full.overflow-y-auto') || main;
-    if (path === '/') mountCategoryPreviews(main);
+    if (path === '/') {
+      mountCategoryPreviews(main);
+      mountStartPage(main, scroller);
+    }
     mountToolBreadcrumb(scroller, path);
     siteFooter ||= createSiteFooter();
     const topLabel = siteFooter.querySelector('.site-end-top span');
