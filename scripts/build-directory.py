@@ -28,7 +28,9 @@ for page in sorted((dist / 'tools').glob('*/index.html')):
     category = re.search(r'<section data-cat="([^"]+)"', document)[1]
     route = f'/tools/{page.parent.name}/'
     add_route(route)
-    groups.setdefault(category, []).append((title, route))
+    meta = re.search(r'<meta name="description" content="([^"]*)"', document)
+    caption = html.unescape(meta[1]).split(' Free, no sign-up', 1)[0].strip() if meta else ''
+    groups.setdefault(category, []).append((title, route, caption))
 
 for route in ('/about/', '/contact/', '/privacy/', '/windows/', '/all-tools/'):
     add_route(route)
@@ -37,17 +39,17 @@ sitemap.write(dist / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
 
 entries = []
 options = []
-for category, tools in sorted(groups.items()):
-    label = 'PDF' if category == 'pdf' else category.title()
+for category, tools in sorted(groups.items(), key=lambda item: (item[0] != "images", item[0])):
+    label = {'pdf': 'PDF', 'images': 'Photos'}.get(category, category.title())
     options.append(f'<option value="{category}">{label}</option>')
     links = ''.join(
-        f'<li><a href="{route}">{html.escape(title)}</a></li>'
-        for title, route in sorted(tools, key=lambda item: item[0].casefold())
+        f'<li><a href="{route}" data-caption="{html.escape(caption)}">{html.escape(title)}</a></li>'
+        for title, route, caption in sorted(tools, key=lambda item: item[0].casefold())
     )
     entries.append(f'<section data-category="{category}"><h2>{label}</h2><ul>{links}</ul></section>')
 
 total = sum(map(len, groups.values()))
-items = sorted((title, route) for tools in groups.values() for title, route in tools)
+items = sorted((title, route) for tools in groups.values() for title, route, _ in tools)
 schema = json.dumps({
     '@context': 'https://schema.org', '@type': 'CollectionPage',
     'name': 'All tools | ihatetool', 'url': origin + '/all-tools/',

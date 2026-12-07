@@ -67,7 +67,7 @@ function samplePdf() {
       await drop.waitFor();
       const cta = page.locator('.start-search');
       const sponsors = page.locator('.start-sponsors');
-      assert.equal(await sponsors.locator('li a').count(), 12);
+      assert.equal(await sponsors.locator('li a').count(), 8);
       assert.equal(await sponsors.getByRole('link', {name: /Advertise/}).getAttribute('href'), 'https://x.com/BuildByAman/');
       assert.equal(await page.locator('.rail-donate').getAttribute('href'), 'https://buymeacoffee.com/amangautam');
       const overflow = await page.locator('body').evaluate(el => el.scrollWidth > innerWidth);

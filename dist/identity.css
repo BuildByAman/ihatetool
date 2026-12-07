@@ -1415,3 +1415,23 @@ dialog:has(> .tool-search-content)::backdrop {background:#0009;backdrop-filter:b
 }
 .masthead-theme .theme-sun,[data-theme=dark] .masthead-theme .theme-moon {display:none;}
 [data-theme=dark] .masthead-theme .theme-sun {display:block;}
+
+.tool-card-copy {display:grid;gap:3px;min-width:0;}
+.tool-card-caption {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-3);font-size:.8rem;font-weight:400;}
+.start-tool-groups .start-tools a {min-width:0;}
+.start-tool-groups .start-tools a > svg {flex:none;}
+.start-tool-groups .tool-card-copy > span {font-weight:600;}
+.start-sponsors ul {grid-template-columns:repeat(4,minmax(0,1fr));}
+.layout-settings #main > div.h-full > div {max-width:900px;}
+.layout-settings #main header {margin-bottom:20px;padding-bottom:18px;border-color:var(--edge);}
+.layout-settings #main h1 {font-size:clamp(1.75rem,5vw,2.35rem);letter-spacing:-.035em;line-height:1.2;font-weight:700;text-transform:none;}
+.layout-settings #main .card {border:1px solid var(--edge);border-radius:12px;background:var(--surface);box-shadow:none;}
+.layout-privacy #main .info-article {max-width:860px;margin-inline:auto;}
+.layout-privacy #main .info-hero {padding:0 0 24px;color:var(--ink);background:transparent;border:0;box-shadow:none;}
+.layout-privacy #main .info-hero h1 {font-size:clamp(1.75rem,5vw,2.35rem);letter-spacing:-.035em;text-transform:none;}
+.layout-privacy #main .info-section {background:var(--surface);border:1px solid var(--edge);border-radius:12px;padding:18px;margin-top:12px;}
+.layout-privacy #main .info-section h2 {font-size:1rem;text-transform:none;}
+@media(max-width:767px) {
+  .start-sponsors ul {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .start-tool-groups .tool-card-copy {flex:1;}
+}

@@ -336,6 +336,18 @@
       const source = await readDirectory();
       const groups = [...source.querySelectorAll('#catalog section[data-category]')];
       if (!groups.length) return;
+      const captions = new Map([...source.querySelectorAll('#catalog a[data-caption]')].map(link =>
+        [link.getAttribute('href'), link.dataset.caption]));
+      for (const link of section.closest('.start-page').querySelectorAll('.start-popular a')) {
+        const description = captions.get(new URL(link.href).pathname);
+        if (!description) continue;
+        const caption = document.createElement('small');
+        caption.className = 'tool-card-caption';
+        caption.textContent = description;
+        caption.setAttribute('aria-hidden', 'true');
+        link.querySelector('.tool-card-copy').append(caption);
+      }
+
       const media = groups.find(group => group.dataset.category === 'media');
       if (media) {
         for (const key of ['video', 'audio']) {
@@ -351,6 +363,7 @@
         const group = groups.find(item => item.dataset.category === count.dataset.featureCount);
         if (group) count.textContent = group.querySelectorAll('li a').length;
       }
+      groups.sort((a, b) => Number(b.dataset.category === 'images') - Number(a.dataset.category === 'images'));
       const tabs = document.createElement('div');
       tabs.className = 'start-tabs';
       const list = document.createElement('div');
@@ -364,7 +377,19 @@
         const links = [...group.querySelectorAll('li a')].map(original => {
           const link = document.createElement('a');
           link.href = original.getAttribute('href');
-          link.textContent = original.textContent;
+          const copy = document.createElement('span');
+          copy.className = 'tool-card-copy';
+          const title = document.createElement('span');
+          title.textContent = original.textContent;
+          copy.append(title);
+          if (original.dataset.caption) {
+            const caption = document.createElement('small');
+            caption.className = 'tool-card-caption';
+            caption.textContent = original.dataset.caption;
+            caption.setAttribute('aria-hidden', 'true');
+            copy.append(caption);
+          }
+          link.append(copy);
           return link;
         });
         const sections = new Map();
@@ -378,7 +403,7 @@
         ];
         for (const link of links) {
           const name = group.dataset.category === 'images'
-            ? imageGroups.find(([, pattern]) => pattern.test(link.textContent))?.[0] || 'More image tools'
+            ? imageGroups.find(([, pattern]) => pattern.test(link.querySelector('.tool-card-copy > span').textContent))?.[0] || 'More image tools'
             : current.textContent;
           if (!sections.has(name)) sections.set(name, []);
           sections.get(name).push(link);
@@ -456,9 +481,9 @@
       <p>Photos, PDF, video and audio, all processed in your browser. <strong>Your files stay on your device.</strong></p>
       <button class="start-search" aria-label="Search tools" type="button" aria-haspopup="dialog"><span aria-hidden="true">Search tools, e.g. compress, merge, resize</span><kbd aria-hidden="true">Ctrl K</kbd></button></section>
       <aside class="start-sponsors" aria-label="Sponsors"><div><strong>SUPPORTED BY</strong><a href="https://x.com/BuildByAman/">Advertise ↗</a></div>
-      <ul aria-label="Sponsors">${'<li><a href="https://x.com/BuildByAman/"><span aria-hidden="true">+</span>Your logo here</a></li>'.repeat(12)}</ul></aside>
+      <ul aria-label="Sponsors">${'<li><a href="https://x.com/BuildByAman/"><span aria-hidden="true">+</span>Your logo here</a></li>'.repeat(8)}</ul></aside>
       <nav class="start-categories" aria-label="Categories"></nav>
-      <section><h2>Most used</h2><div class="start-tools"></div></section>
+      <section><h2>Most used</h2><div class="start-tools start-popular"></div></section>
       <section><h2>All tools <span class="feature-count">546 tools</span></h2><p class="catalog-intro">Find tools for photos, PDFs, video, audio and more.</p><a class="start-directory" href="/all-tools/">Browse 546 tools →</a></section>
       <section class="start-faq"><h2>Frequently asked questions</h2><div>
         <details open><summary>Where are my files processed?</summary><p>Local tools process the files you select in your browser. See the <a href="/privacy/">privacy policy</a> for details about network requests.</p></details>
@@ -488,7 +513,10 @@
       if (icon) link.append(icon);
       const name = document.createElement('span');
       name.textContent = original.textContent.trim();
-      link.append(name);
+      const copy = document.createElement('span');
+      copy.className = 'tool-card-copy';
+      copy.append(name);
+      link.append(copy);
       popular.append(link);
     }
     page.querySelector('.start-search').addEventListener('click', () => dashboard.querySelector('.workspace-search').click());
@@ -524,6 +552,8 @@
       else if (!selected && link.hasAttribute('aria-current')) link.removeAttribute('aria-current');
     }
     document.body.classList.toggle('layout-category', categories.some(([, href]) => href === path));
+    document.body.classList.toggle('layout-settings', path === '/settings/');
+    document.body.classList.toggle('layout-privacy', path === '/privacy/');
     document.body.classList.toggle('layout-home', path === '/');
     document.body.classList.toggle('layout-tool', path.startsWith('/tools/'));
     document.body.classList.toggle('layout-wide-tool', /^\/tools\/[^/]*(editor|studio|designer|maker|builder)[^/]*\//.test(path));

@@ -6,6 +6,17 @@ const groups = [...document.querySelectorAll('[data-category]')].map(group => ({
   rows: [...group.querySelectorAll('li')].map(row => ({ row, name: row.textContent.toLowerCase() })),
 }));
 
+for (const { group } of groups) {
+  for (const link of group.querySelectorAll('a[data-caption]')) {
+    const caption = document.createElement('small');
+    caption.className = 'tool-card-caption';
+    caption.textContent = link.dataset.caption;
+    caption.setAttribute('aria-hidden', 'true');
+    if (caption.textContent) link.append(caption);
+  }
+}
+category.value = 'images';
+
 const categoryButtons = document.createElement('div');
 categoryButtons.className = 'directory-categories';
 categoryButtons.setAttribute('role', 'group');
