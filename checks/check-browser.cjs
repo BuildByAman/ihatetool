@@ -103,7 +103,7 @@ function samplePdf() {
     }
     await page.setViewportSize({ width: 320, height: 480 });
     await page.goto(origin, { waitUntil: 'networkidle' });
-    await page.locator('.masthead-search').click();
+    await page.locator('.start-search').click();
     const searchDialog = page.locator('dialog:has(> .tool-search-content)');
     const searchField = searchDialog.getByRole('combobox', { name: 'Search tools' });
     const closeSearch = searchDialog.getByRole('button', { name: 'Close', exact: true });
@@ -163,9 +163,10 @@ function samplePdf() {
     assert.equal(await page.locator('#catalog a:visible').count(), 0);
     await page.setViewportSize({ width: 393, height: 852 });
     await page.goto(origin, { waitUntil: 'networkidle' });
-    await page.locator('nav[aria-label="Primary"]').getByRole('button', { name: 'Browse', exact: true }).click();
-    const drawer = page.getByRole('dialog', { name: 'Browse tools' });
-    assert.equal(await drawer.getByRole('link', { name: 'All tools' }).count(), 0);
+    await page.locator('.masthead-menu summary').click();
+    const drawer = page.locator('.masthead-panel');
+    await drawer.getByRole('button', { name: 'PDF', exact: true }).click();
+    await drawer.locator('a[href="/tools/pdf-merge/"]').waitFor();
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('body').evaluate(el => el.scrollWidth > innerWidth), false);
     console.log('Desktop rail, mobile browse drawer, and directory filters passed');

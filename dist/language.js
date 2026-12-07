@@ -67,6 +67,8 @@
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       menu.open = false;
+      const drawer = masthead?.querySelector('.masthead-menu');
+      if (drawer && matchMedia('(max-width: 1023px)').matches) drawer.open = false;
       const url = new URL(link.href);
       if (url.href !== location.href) history.replaceState(history.state, '', url);
       choose(code);
@@ -101,16 +103,18 @@
       const current = ++revision;
       for (const button of rail.children) button.setAttribute('aria-pressed', String(button.value === href));
       const heading = document.createElement('h2');
-      heading.textContent = categories.find(([, path]) => path === href)?.[0] || 'Tools';
+      const mediaKind = /^\/(audio|video)\/$/.exec(href)?.[1];
+      heading.textContent = featuredCategories.find(item => item.key === href.slice(1,-1))?.label || categories.find(([, path]) => path === href)?.[0] || 'Tools';
       const more = document.createElement('a');
-      more.href = href;
+      more.href = mediaKind ? '/#' + mediaKind + '-tools' : href;
       more.textContent = 'Browse category →';
       results.replaceChildren(heading, more);
       try {
         const catalog = await readDirectory();
         if (revision !== current) return;
-        const group = catalog.querySelector('#catalog [data-category="' + href.slice(1, -1) + '"]');
+        const group = catalog.querySelector('#catalog [data-category="' + (mediaKind ? 'media' : href.slice(1, -1)) + '"]');
         for (const entry of group?.querySelectorAll('li a') || []) {
+          if (mediaKind && !belongsToMedia(entry, mediaKind)) continue;
           const link = document.createElement('a');
           link.href = entry.getAttribute('href');
           link.textContent = entry.textContent;
@@ -120,12 +124,17 @@
         // The category link remains usable when the catalog is unavailable.
       }
     }
-    for (const [label, href] of categories) {
+    const home = document.createElement('a');
+    home.href = '/';
+    home.setAttribute('aria-label', 'Home');
+    home.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg>';
+    rail.append(home);
+    for (const {label, href, key, icon} of featuredCategories) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.value = href;
-      button.textContent = label;
-      button.addEventListener('click', () => show(href));
+      button.value = key === 'video' || key === 'audio' ? '/' + key + '/' : href;
+      button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg><span>${label}</span>`;
+      button.addEventListener('click', () => show(button.value));
       rail.append(button);
     }
     drawer.querySelector('.browse-close').addEventListener('click', () => {
@@ -148,10 +157,11 @@
       <nav class="masthead-nav" aria-label="Website navigation">
         <a class="masthead-directory" href="/all-tools/">All tools</a>
         <details class="masthead-menu">
-          <summary><span>Browse</span></summary>
+          <summary aria-label="Browse"><span>Browse</span><svg class="rail-book" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 3 5 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2v15"/></svg></summary>
           <div class="masthead-panel">
-            <div class="browse-heading"><a href="/">ihatetool</a><button type="button" class="browse-close" aria-label="Close menu">×</button></div>
+            <div class="browse-heading"><a href="/"><img src="/logo.png" width="28" height="28" alt="">ihatetool</a><button type="button" class="browse-close" aria-label="Close menu">×</button></div>
             <div class="browse-body"><div class="browse-rail"></div><div class="browse-results"></div></div>
+            <div class="browse-donate"><strong>Keep it free</strong><a href="https://buymeacoffee.com/amangautam">Donate</a></div>
             <div class="masthead-panel-lead">
               <a href="/all-tools/">All tools</a>
               <a href="/favorites/">Favorites</a>
@@ -164,17 +174,7 @@
             </div>
           </div>
         </details>
-      </nav>
-      <button type="button" class="masthead-search" aria-label="Search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
-        <span>Search</span>
-      </button>`;
-    element.querySelector('.masthead-search').addEventListener('click', () => {
-      if (element.querySelector('.masthead-menu').open) element.querySelector('.masthead-menu').open = false;
-      const control = document.querySelector('aside[aria-label] button.field');
-      if (control) control.click();
-      else location.assign(window.ihatetoolLocalizedPage?.('/all-tools/#query') || '/all-tools/#query');
-    });
+      </nav>`;
     element.querySelector('.masthead-menu').addEventListener('toggle', event => {
       if (event.currentTarget.open) menu.open = false;
     });
@@ -193,7 +193,8 @@
     theme.type = 'button';
     theme.className = 'masthead-theme';
     theme.setAttribute('aria-label', 'Toggle theme');
-    theme.innerHTML = '<span aria-hidden="true"></span>';
+    theme.innerHTML = `<svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14a9 9 0 0 1-10.8-10.8A9 9 0 1 0 20.8 14Z"/></svg>
+      <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>`;
     theme.addEventListener('click', () => {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       const nativeToggle = document.querySelector('button[aria-label="Switch to ' + next + ' theme"]');
@@ -678,7 +679,7 @@
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (!menu.contains(event.target)) menu.open = false;
       const browse = masthead?.querySelector('.masthead-menu');
-      if (browse?.open && !browse.contains(event.target)) browse.open = false;
+      if (browse?.open && !browse.contains(event.target) && !menu.contains(event.target)) browse.open = false;
       const link = event.target.closest?.('a[href]');
       const [locale] = split(location.pathname);
       if (!locale || !link || menu.contains(link) || link.hasAttribute('download') ||
@@ -701,6 +702,6 @@
     });
   }
 
-  if (document.readyState === 'complete') init();
-  else window.addEventListener('load', init, { once: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
 })();

@@ -32,6 +32,7 @@ const { chromium } = require('playwright');
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto(origin + '/contact/');
     const menu = page.locator('.locale-menu');
+    await page.locator('.masthead-menu summary').click();
     await menu.locator('summary').click();
     assert.equal(await menu.locator('a').count(), 5);
     await menu.getByText('简体中文').click();
@@ -66,6 +67,7 @@ const { chromium } = require('playwright');
     ]) {
       await page.setViewportSize({ width: 320, height: 800 });
       await page.goto(origin + '/');
+      await page.locator('.masthead-menu summary').click();
       await menu.locator('summary').click();
       await menu.getByText(name, { exact: true }).click();
       await page.locator(".start-workspace").click();
