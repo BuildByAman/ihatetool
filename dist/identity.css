@@ -1376,11 +1376,11 @@ dialog:has(> .tool-search-content)::backdrop {background:#0009;backdrop-filter:b
 
 /* Hold the exported shell until the shared navigation is mounted. */
 @media (scripting:enabled) {
-  body:not(.site-chrome-ready) > div.h-dvh:has(> aside) {
-    animation:reveal-exported-shell 1ms steps(1,end) 2200ms both;
+  html:not(.embedded-workspace) body:not(.site-chrome-ready) > div.h-dvh:has(> aside) {
+    visibility:hidden;
   }
 }
-@keyframes reveal-exported-shell {from {visibility:hidden;} to {visibility:visible;}}
+
 
 .browse-donate {display:none;}
 .browse-heading a {display:flex;gap:10px;align-items:center;}
@@ -1435,3 +1435,37 @@ dialog:has(> .tool-search-content)::backdrop {background:#0009;backdrop-filter:b
   .start-sponsors ul {grid-template-columns:repeat(2,minmax(0,1fr));}
   .start-tool-groups .tool-card-copy {flex:1;}
 }
+
+/* Shared tool article and controls for the web workspace. */
+.layout-tool #main .anim-workspace > header {
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+.layout-tool #main .anim-workspace > header h1 {
+  font-weight:700;
+  letter-spacing:-.035em;
+  text-transform:none;
+}
+.layout-tool #main .anim-workspace > header > div:nth-child(2) > :is(.label,div > .label) {display:none;}
+.layout-tool #main .anim-workspace > footer {border-color:var(--edge);background:transparent;}
+.layout-tool #main .anim-workspace :is(.card,.panel,.segmented) {border-color:var(--edge);box-shadow:none;}
+.layout-tool #main .anim-workspace .dropzone {border-color:var(--edge-strong);border-radius:12px;box-shadow:none;}
+.layout-tool #main > div.h-full > section {
+  border:0;
+  background:transparent;
+  padding-block:36px;
+}
+.layout-tool #main > div.h-full > section :is(h2,h3) {
+  text-transform:none;
+  letter-spacing:-.015em;
+  font-weight:700;
+}
+.layout-tool #main > div.h-full > section details {
+  background:transparent;
+  border:0;
+  border-bottom:1px solid var(--edge);
+  border-radius:0;
+  box-shadow:none;
+}
+.layout-tool #main > div.h-full > section details summary {font-weight:600;}

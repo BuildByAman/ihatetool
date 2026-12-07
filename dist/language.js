@@ -12,6 +12,7 @@
   ]);
   const local = location.hostname === 'appassets.androidplatform.net' ||
     (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && location.port === '43761');
+  if (local) document.documentElement.classList.add('embedded-workspace');
   const excluded = 'script, style, noscript, svg, code, pre, kbd, samp, textarea, output, [contenteditable], [translate="no"], [data-user-content], [aria-live], [role="status"]';
   const textChanges = new WeakMap();
   const attributeChanges = new WeakMap();
