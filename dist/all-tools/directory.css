@@ -30,3 +30,30 @@
 }
 .directory-page #catalog ul { gap: 0 .65rem; }
 .directory-page #catalog li { border-block-end: 1px solid var(--line-soft); }
+
+.directory-page #main > :is(h1, .filters, .directory-categories, #results, #catalog) {
+  max-width: 1100px;
+  margin-inline: auto;
+}
+.directory-categories {
+  display: flex;
+  gap: .35rem;
+  flex-wrap: wrap;
+  padding: .8rem 0 .55rem;
+}
+.directory-categories button {
+  padding: .45rem .65rem;
+  min-height: 34px;
+  border-radius: 6px;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-weight: 650;
+  font-size: .8125rem;
+}
+.directory-categories button:hover,
+.directory-categories button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--active);
+}

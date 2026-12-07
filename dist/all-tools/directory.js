@@ -6,7 +6,27 @@ const groups = [...document.querySelectorAll('[data-category]')].map(group => ({
   rows: [...group.querySelectorAll('li')].map(row => ({ row, name: row.textContent.toLowerCase() })),
 }));
 
+const categoryButtons = document.createElement('div');
+categoryButtons.className = 'directory-categories';
+categoryButtons.setAttribute('role', 'group');
+categoryButtons.setAttribute('aria-label', 'Category');
+for (const option of category.options) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.value = option.value;
+  button.textContent = option.textContent;
+  button.addEventListener('click', () => {
+    category.value = button.value;
+    filter();
+  });
+  categoryButtons.append(button);
+}
+document.querySelector('.filters').after(categoryButtons);
+
 function filter() {
+  for (const button of categoryButtons.children) {
+    button.setAttribute('aria-pressed', String(button.value === category.value));
+  }
   const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let shown = 0;
   for (const { group, rows } of groups) {

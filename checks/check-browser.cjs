@@ -82,7 +82,7 @@ function samplePdf() {
       const overflow = await page.locator('body').evaluate(el => el.scrollWidth > innerWidth);
       assert.equal(overflow, false, String(width));
       const columns = await hero.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-      assert.equal(columns, width >= 1024 ? 2 : 1);
+      assert.equal(columns, 1);
       const masthead = page.locator('.site-masthead');
       await masthead.waitFor();
       const mastheadBox = await masthead.boundingBox();
@@ -136,6 +136,7 @@ function samplePdf() {
     await page.getByRole('link', { name: /JSON Formatter/ }).first().waitFor();
     assert.equal(await page.locator('body').evaluate(el => el.scrollWidth > innerWidth), false);
     await page.goto(origin + '/tools/json-formatter/', { waitUntil: 'networkidle' });
+    await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Data' }).waitFor();
     const input = page.getByRole('textbox', { name: 'JSON input' });
     await input.fill('{"name":"Aman","ready":true}');
     await page.getByRole('button', { name: 'Details' }).click();
@@ -151,6 +152,10 @@ function samplePdf() {
     await page.getByRole('dialog', { name: 'Search tools' }).waitFor();
     await page.keyboard.press('Escape');
     await page.getByRole('dialog', { name: 'Search tools' }).waitFor({ state: 'hidden' });
+    const categoryRail = page.getByRole('navigation', { name: 'Tool categories' });
+    assert.equal(await categoryRail.getByRole('link').count(), 14);
+    await page.locator('.masthead-menu summary').click();
+    await page.locator('.masthead-sidebar').click();
     const sidebar = page.getByRole('complementary', { name: 'Main navigation' });
     await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click({ timeout: 10000 });
     await sidebar.getByRole('button', { name: 'Expand sidebar' }).waitFor({ timeout: 10000 });
@@ -161,6 +166,10 @@ function samplePdf() {
     await page.getByRole('combobox', { name: 'Category' }).selectOption('data');
     await page.getByRole('link', { name: 'JSON Formatter', exact: true }).waitFor();
     assert.equal(await page.locator('#catalog a:visible').count(), 1);
+    const categories = page.getByRole('group', { name: 'Category' });
+    assert.equal(await categories.getByRole('button', { name: 'Data' }).getAttribute('aria-pressed'), 'true');
+    await categories.getByRole('button', { name: 'PDF' }).click();
+    assert.equal(await page.locator('#catalog a:visible').count(), 0);
     await page.setViewportSize({ width: 393, height: 852 });
     await page.goto(origin, { waitUntil: 'networkidle' });
     await page.locator('nav[aria-label="Primary"]').getByRole('button', { name: 'Browse', exact: true }).click();
@@ -228,6 +237,8 @@ function samplePdf() {
       await page.getByRole('heading', { name: heading, exact: true }).waitFor();
     }
     await page.goto(origin + '/privacy/');
+    await page.locator('.masthead-menu summary').click();
+    await page.locator('.masthead-sidebar').click();
     const infoRail = page.locator('.info-page > aside');
     assert.equal(await infoRail.getByRole('link', { name: 'All tools' }).count(), 0);
     assert.equal(await infoRail.locator('li[data-cat]').count(), 12);

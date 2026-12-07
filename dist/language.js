@@ -23,7 +23,7 @@
   let active, timer, generation = 0;
   let dictionary = {};
   let paintedLocale = false;
-  let masthead, siteFooter;
+  let masthead, siteFooter, toolRail, toolBreadcrumb, toolDescription;
   const categories = [
     ['Images', '/images/'], ['PDF', '/pdf/'], ['Data', '/data/'], ['Developer', '/developer/'],
     ['Text', '/text/'], ['Design', '/design/'], ['Files', '/files/'], ['Utilities', '/utilities/'],
@@ -88,7 +88,7 @@
       <nav class="masthead-nav" aria-label="Website navigation">
         <a class="masthead-directory" href="/all-tools/">All tools</a>
         <details class="masthead-menu">
-          <summary>Browse</summary>
+          <summary><span>Browse</span></summary>
           <div class="masthead-panel">
             <div class="masthead-panel-lead">
               <a href="/all-tools/">All tools</a>
@@ -116,19 +116,43 @@
     element.querySelector('.masthead-menu').addEventListener('toggle', event => {
       if (event.currentTarget.open) menu.open = false;
     });
-    if (document.querySelector('.info-browse')) {
-      const sidebar = document.createElement('button');
-      sidebar.type = 'button';
-      sidebar.className = 'masthead-sidebar';
-      sidebar.textContent = 'Browse tools';
-      sidebar.addEventListener('click', () => {
-        element.querySelector('.masthead-menu').open = false;
-        document.querySelector('.info-browse')?.click();
-      });
-      element.querySelector('.masthead-panel-links').append(sidebar);
-    }
+    const sidebar = document.createElement('button');
+    sidebar.type = 'button';
+    sidebar.className = 'masthead-sidebar';
+    sidebar.textContent = 'Browse tools';
+    sidebar.addEventListener('click', () => {
+      element.querySelector('.masthead-menu').open = false;
+      if (matchMedia('(min-width: 1024px)').matches) document.body.classList.toggle('wide-nav-open');
+      else document.querySelector('.info-browse')?.click();
+    });
+    if (document.querySelector('.info-browse')) sidebar.classList.add('info-masthead-sidebar');
+    element.querySelector('.masthead-panel-links').append(sidebar);
     element.append(menu);
     return element;
+  }
+
+  function createToolRail() {
+    const rail = document.createElement('nav');
+    rail.className = 'tool-rail';
+    rail.setAttribute('aria-label', 'Tool categories');
+    const paths = [
+      'M3 11 12 4l9 7v9H3z', 'M3 4h18v16H3z M3 16l6-5 4 3 4-5 4 5',
+      'M6 3h8l4 4v14H6z M9 12h6m-6 4h6', 'M4 5h16v14H4z M4 10h16m-8 0v9',
+      'm8 6-5 6 5 6m8-12 5 6-5 6', 'M4 5h16m-8 0v14m-4 0h8',
+      'M12 3 3 12l9 9 9-9z M8 12h8', 'M3 7h7l2 3h9v10H3z',
+      'M4 4h16v16H4z M8 8h8m-8 4h8m-8 4h4', 'M4 7h16v13H4z M8 7V4h8v3',
+      'M3 5h18v12H9l-4 3v-3H3z', 'm12 3 8 4v5c0 5-8 9-8 9s-8-4-8-9V7z',
+      'M4 5h16v14H4z m6 4 5 3-5 3z', 'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',
+    ];
+    const entries = [['Home', '/'], ...categories, ['All tools', '/all-tools/']];
+    entries.forEach(([label, href], index) => {
+      const link = document.createElement('a');
+      link.href = href;
+      link.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[index]}"/></svg><span>${label}</span>`;
+      link.title = label;
+      rail.append(link);
+    });
+    return rail;
   }
 
   function createSiteFooter() {
@@ -136,21 +160,19 @@
     element.className = 'site-end';
     element.innerHTML = `
       <div class="site-end-intro">
-        <a class="site-end-brand" href="/" translate="no">ihatetool</a>
         <p>Local file processing.</p>
-        <a class="site-end-install" href="https://apps.microsoft.com/detail/9P3RWFQ5TPCV"><span class="store-mark" aria-hidden="true"></span>Microsoft Store</a>
+        <a class="site-end-donate" href="https://buymeacoffee.com/amangautam" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
       </div>
       <nav class="site-end-directory" aria-label="Tools">
-        <h2><a href="/all-tools/">All tools</a></h2>
-        <div>${categories.map(([label, href]) => `<a href="${href}">${label}</a>`).join('')}</div>
+        <div><a href="/all-tools/">All tools</a>${categories.map(([label, href]) => `<a href="${href}">${label}</a>`).join('')}</div>
       </nav>
       <nav class="site-end-support" aria-label="Support">
-        <h2>Support</h2>
-        <div><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="https://buymeacoffee.com/amangautam" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a></div>
+        <div><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a>
+        <a href="https://apps.microsoft.com/detail/9P3RWFQ5TPCV"><span class="store-mark" aria-hidden="true"></span>Microsoft Store</a>
+        <a href="https://x.com/BuildByAman/" translate="no" dir="ltr">@BuildByAman</a></div>
       </nav>
       <div class="site-end-meta">
-        <p><span>Made by</span> <span translate="no">Aman Gautam</span></p>
-        <a href="https://x.com/BuildByAman/" translate="no" dir="ltr">@BuildByAman</a>
+        <p><a href="/" translate="no">ihatetool</a> · <span>Made by</span> <span translate="no">Aman Gautam</span></p>
         <a href="mailto:aman@ihatetool.site?subject=ihatetool" translate="no">aman@ihatetool.site</a>
         <a class="site-end-top" href="#main" translate="no"><span>Back to top</span> <span aria-hidden="true">↑</span></a>
       </div>`;
@@ -160,10 +182,63 @@
       const scroller = main?.querySelector(':scope > div.h-full.overflow-y-auto') || main;
       scroller?.scrollTo({ top: 0 });
       window.scrollTo({ top: 0 });
-      const brand = document.querySelector('.masthead-brand');
-      brand?.focus({ preventScroll: true });
+      (masthead.querySelector('.masthead-brand').getClientRects().length
+        ? masthead.querySelector('.masthead-brand') : toolRail.firstElementChild).focus({ preventScroll: true });
     });
     return element;
+  }
+
+  function mountToolBreadcrumb(scroller, path) {
+    const toolbar = scroller.querySelector('.anim-workspace > header:has(h1)');
+    if (!path.startsWith('/tools/') || !toolbar) {
+      toolBreadcrumb?.remove();
+      toolDescription?.remove();
+      return;
+    }
+    if (!toolBreadcrumb) {
+      toolBreadcrumb = document.createElement('nav');
+      toolBreadcrumb.className = 'tool-breadcrumb';
+      toolBreadcrumb.setAttribute('aria-label', 'Breadcrumb');
+      toolBreadcrumb.innerHTML = '<a href="/">Home</a><span aria-hidden="true">/</span><a href="/all-tools/">All tools</a><span aria-hidden="true">/</span><span aria-current="page"></span>';
+    }
+    const category = categories.find(([, href]) => href === '/' + toolbar.parentElement.dataset.cat + '/');
+    const categoryLink = toolBreadcrumb.children[2];
+    const categoryHref = category?.[1] || '/all-tools/';
+    if (categoryLink.getAttribute('href') !== categoryHref) {
+      categoryLink.href = categoryHref;
+      categoryLink.textContent = category?.[0] || 'All tools';
+    }
+    const title = toolbar.querySelector('h1').textContent;
+    const current = toolBreadcrumb.lastElementChild;
+    if (current.textContent !== title) current.textContent = title;
+    if (toolbar.previousElementSibling !== toolBreadcrumb) toolbar.before(toolBreadcrumb);
+    if (!toolDescription) {
+      toolDescription = document.createElement('p');
+      toolDescription.className = 'tool-description';
+    }
+    const description = document.querySelector('meta[name="description"]')?.content;
+    if (description && toolDescription.textContent !== description) toolDescription.textContent = description;
+    if (description && toolbar.nextElementSibling !== toolDescription) toolbar.after(toolDescription);
+  }
+
+  function mountCategoryPreviews(main) {
+    for (const category of main.querySelectorAll('[aria-labelledby="cats-h"] > ul > li')) {
+      if (category.querySelector('.category-preview')) continue;
+      const heading = category.querySelector(':scope > a[href]');
+      const slug = heading?.getAttribute('href').split('/').filter(Boolean)[0];
+      if (!slug || !categories.some(([, href]) => href === '/' + slug + '/')) continue;
+      const entries = [...main.querySelectorAll('[aria-labelledby="sec-' + slug + '"] a[href^="/tools/"]:has(h3)')].slice(0, 3);
+      if (!entries.length) continue;
+      const preview = document.createElement('div');
+      preview.className = 'category-preview';
+      for (const entry of entries) {
+        const link = document.createElement('a');
+        link.href = entry.href;
+        link.textContent = entry.querySelector('h3').textContent;
+        preview.append(link);
+      }
+      category.append(preview);
+    }
   }
 
   function mount() {
@@ -177,7 +252,22 @@
       else document.body.prepend(masthead);
     }
     document.body.classList.add('site-chrome-ready');
+    const [, path] = split(location.pathname);
+    const toolCategory = main.querySelector('.anim-workspace')?.dataset.cat;
+    const section = path.startsWith('/tools/') ? (toolCategory ? '/' + toolCategory + '/' : '/all-tools/') : path;
+    toolRail ||= createToolRail();
+    if (!toolRail.isConnected) masthead.after(toolRail);
+    for (const link of toolRail.children) {
+      const selected = new URL(link.href).pathname === section;
+      if (selected && !link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'page');
+      else if (!selected && link.hasAttribute('aria-current')) link.removeAttribute('aria-current');
+    }
+    document.body.classList.toggle('layout-home', path === '/');
+    document.body.classList.toggle('layout-tool', path.startsWith('/tools/'));
+    document.body.classList.toggle('layout-wide-tool', /^\/tools\/[^/]*(editor|studio|designer|maker|builder)[^/]*\//.test(path));
     const scroller = main.querySelector(':scope > div.h-full.overflow-y-auto') || main;
+    if (path === '/') mountCategoryPreviews(main);
+    mountToolBreadcrumb(scroller, path);
     siteFooter ||= createSiteFooter();
     const topLabel = siteFooter.querySelector('.site-end-top span');
     const topText = topLabels[split(location.pathname)[0]] || topLabels.en;
