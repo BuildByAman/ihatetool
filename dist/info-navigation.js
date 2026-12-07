@@ -17,7 +17,7 @@
   collapse.addEventListener('click', () => {
     if (media.matches) {
       closeDrawer();
-      browse.focus();
+      (document.querySelector('.site-masthead .masthead-menu summary') || browse).focus();
     } else {
       const collapsed = rail.toggleAttribute('data-collapsed');
       collapse.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
@@ -34,7 +34,7 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && rail.hasAttribute('data-drawer')) {
       closeDrawer();
-      browse.focus();
+      (document.querySelector('.site-masthead .masthead-menu summary') || browse).focus();
     }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();

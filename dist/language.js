@@ -16,23 +16,18 @@
   const attributeChanges = new WeakMap();
   const translations = new Map();
   const textAttributes = ['aria-label', 'title', 'placeholder', 'alt'];
-  const narrow = matchMedia('(max-width: 767px)');
   const originalTitle = document.title;
   const descriptions = [...document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[property="og:title"],meta[name="twitter:description"],meta[name="twitter:title"]')]
     .map(element => [element, element.content]);
   let active, timer, generation = 0;
   let dictionary = {};
   let paintedLocale = false;
-  let header;
-  const layoutObserver = new ResizeObserver(positionMenu);
-
-  function positionMenu() {
-    const bounds = header?.getBoundingClientRect();
-    menu.style.top = Math.max(4, (bounds?.top || 0) + 6) + 'px';
-    const rtl = document.documentElement.dir === 'rtl';
-    const left = rtl ? (bounds?.left || 0) + 6 : (bounds?.right || document.documentElement.clientWidth) - 48;
-    menu.style.left = Math.max(0, left) + 'px';
-  }
+  let masthead, siteFooter;
+  const categories = [
+    ['Images', '/images/'], ['PDF', '/pdf/'], ['Data', '/data/'], ['Developer', '/developer/'],
+    ['Text', '/text/'], ['Design', '/design/'], ['Files', '/files/'], ['Utilities', '/utilities/'],
+    ['Business', '/business/'], ['Social', '/social/'], ['Security', '/security/'], ['Media', '/media/'],
+  ];
 
   function split(pathname) {
     const [, first, ...rest] = pathname.split('/');
@@ -81,22 +76,98 @@
   });
   menu.append(options);
 
+  function createMasthead() {
+    const element = document.createElement('header');
+    element.className = 'site-masthead';
+    element.innerHTML = `
+      <a class="masthead-brand" href="/" aria-label="ihatetool: home">
+        <img src="/logo.png" width="32" height="32" alt="">
+        <span translate="no">ihatetool</span>
+      </a>
+      <nav class="masthead-nav" aria-label="Website navigation">
+        <details class="masthead-menu">
+          <summary>Browse</summary>
+          <div class="masthead-panel">
+            <div class="masthead-panel-lead">
+              <a href="/all-tools/">All tools</a>
+              <a href="/favorites/">Favorites</a>
+              <a href="/recent/">Recent</a>
+            </div>
+            <div class="masthead-categories">${categories.map(([label, href]) => `<a href="${href}">${label}</a>`).join('')}</div>
+            <div class="masthead-panel-links">
+              <a href="/settings/">Settings</a><a href="/contact/">Contact</a>
+              <a href="https://buymeacoffee.com/amangautam">Buy Me a Coffee</a>
+            </div>
+          </div>
+        </details>
+      </nav>
+      <button type="button" class="masthead-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+        <span>Search</span>
+      </button>`;
+    element.querySelector('.masthead-search').addEventListener('click', () => {
+      if (element.querySelector('.masthead-menu').open) element.querySelector('.masthead-menu').open = false;
+      const control = document.querySelector('aside[aria-label] button.field');
+      if (control) control.click();
+      else location.assign(window.ihatetoolLocalizedPage?.('/all-tools/#query') || '/all-tools/#query');
+    });
+    element.querySelector('.masthead-menu').addEventListener('toggle', event => {
+      if (event.currentTarget.open) menu.open = false;
+    });
+    if (document.querySelector('.info-browse')) {
+      const sidebar = document.createElement('button');
+      sidebar.type = 'button';
+      sidebar.className = 'masthead-sidebar';
+      sidebar.textContent = 'Browse tools';
+      sidebar.addEventListener('click', () => {
+        element.querySelector('.masthead-menu').open = false;
+        document.querySelector('.info-browse')?.click();
+      });
+      element.querySelector('.masthead-panel-links').append(sidebar);
+    }
+    element.append(menu);
+    return element;
+  }
+
+  function createSiteFooter() {
+    const element = document.createElement('footer');
+    element.className = 'site-end';
+    element.innerHTML = `
+      <div class="site-end-intro">
+        <a class="site-end-brand" href="/" translate="no">ihatetool</a>
+        <p>Local file processing.</p>
+        <a class="site-end-install" href="https://apps.microsoft.com/detail/9P3RWFQ5TPCV"><span class="store-mark" aria-hidden="true"></span>Microsoft Store</a>
+      </div>
+      <nav class="site-end-directory" aria-label="Tools">
+        <h2><a href="/all-tools/">All tools</a></h2>
+        <div>${categories.map(([label, href]) => `<a href="${href}">${label}</a>`).join('')}</div>
+      </nav>
+      <nav class="site-end-support" aria-label="Support">
+        <h2>Support</h2>
+        <div><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="https://buymeacoffee.com/amangautam" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a></div>
+      </nav>
+      <div class="site-end-meta">
+        <p><span>Made by</span> <span translate="no">Aman Gautam</span></p>
+        <a href="https://x.com/BuildByAman/" translate="no" dir="ltr">@BuildByAman</a>
+        <a href="mailto:aman@ihatetool.site?subject=ihatetool" translate="no">aman@ihatetool.site</a>
+      </div>`;
+    return element;
+  }
+
   function mount() {
     if (local) return;
-    const [, route] = split(location.pathname);
     const main = document.getElementById('main');
-    const toolHeader = route.startsWith('/tools/') ? main?.querySelector('header') : null;
-    const infoHeader = document.querySelector('.info-header, body > header:not(.language-header)');
-    const mobileHeader = document.querySelector('header[class*="md:hidden"] > a[href="/"]')?.parentElement;
-    const railHeader = document.querySelector('aside[class*="sidebar-width"] > div:first-child');
-    const target = toolHeader || infoHeader || (narrow.matches ? mobileHeader : railHeader);
-    if (!menu.isConnected) document.body.append(menu);
-    if (header !== target) {
-      layoutObserver.disconnect();
-      header = target;
-      if (header) layoutObserver.observe(header);
+    if (!main) return;
+    masthead ||= createMasthead();
+    if (!masthead.isConnected) {
+      const skipLink = document.querySelector('body > a[href="#main"]');
+      if (skipLink) skipLink.after(masthead);
+      else document.body.prepend(masthead);
     }
-    positionMenu();
+    document.body.classList.add('site-chrome-ready');
+    const scroller = main.querySelector(':scope > div.h-full.overflow-y-auto') || main;
+    siteFooter ||= createSiteFooter();
+    if (siteFooter.parentElement !== scroller || scroller.lastElementChild !== siteFooter) scroller.append(siteFooter);
     for (const [code, link] of choices) {
       const url = new URL(location.href);
       url.pathname = localizedPath(code, url.pathname);
@@ -174,7 +245,6 @@
     active = code;
     applyDocumentLanguage();
     toggle.textContent = code.toUpperCase();
-    positionMenu();
     toggle.setAttribute('aria-label', labels[code]);
     toggle.title = labels[code];
     for (const [choice, link] of choices) {
@@ -201,6 +271,13 @@
 
   function init() {
     if (local) return;
+    // The exported app hydrates the whole document. Let React claim the
+    // workspace before inserting shared navigation or changing its text.
+    const workspace = document.querySelector('body > div.h-dvh:has(> aside) #main');
+    if (workspace && !Object.keys(workspace).some(key => key.startsWith('__reactFiber$'))) {
+      requestAnimationFrame(init);
+      return;
+    }
     if (location.origin === 'https://ihatetool.site' || location.hostname.endsWith('.workers.dev')) {
       const visitors = document.createElement('script');
       visitors.src = '/visitor-counter.js';
@@ -219,23 +296,20 @@
     }
     mount();
     choose(split(location.pathname)[0] || 'en');
-    new MutationObserver(() => {
-      applyDocumentLanguage();
-      positionMenu();
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
-    narrow.addEventListener('change', mount);
-    window.addEventListener('resize', positionMenu);
-    window.addEventListener('scroll', positionMenu, { passive: true });
+    new MutationObserver(applyDocumentLanguage).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
     window.addEventListener('popstate', () => choose(split(location.pathname)[0] || 'en'));
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && menu.open) {
-        menu.open = false;
-        toggle.focus();
-      }
+      if (event.key !== 'Escape') return;
+      const openMenu = masthead?.querySelector('details[open]');
+      if (!openMenu) return;
+      openMenu.open = false;
+      openMenu.querySelector('summary').focus();
     });
     window.addEventListener('click', event => {
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (!menu.contains(event.target)) menu.open = false;
+      const browse = masthead?.querySelector('.masthead-menu');
+      if (browse?.open && !browse.contains(event.target)) browse.open = false;
       const link = event.target.closest?.('a[href]');
       const [locale] = split(location.pathname);
       if (!locale || !link || menu.contains(link) || link.hasAttribute('download') ||

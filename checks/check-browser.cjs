@@ -83,8 +83,18 @@ function samplePdf() {
       assert.equal(overflow, false, String(width));
       const columns = await hero.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
       assert.equal(columns, width >= 1024 ? 2 : 1);
-      const footer = page.locator('.site-footer');
-      assert.equal(await footer.getByRole('navigation', { name: 'Tools' }).getByRole('link').count(), 12);
+      const masthead = page.locator('.site-masthead');
+      await masthead.waitFor();
+      const mastheadBox = await masthead.boundingBox();
+      assert.ok(mastheadBox.x >= -1 && mastheadBox.x + mastheadBox.width <= width + 1);
+      await masthead.locator('.masthead-menu summary').click();
+      const browseLinks = masthead.getByRole('link', { name: 'All tools', exact: true });
+      assert.equal(await browseLinks.getAttribute('href'), '/all-tools/');
+      assert.ok(await browseLinks.isVisible());
+      await page.keyboard.press('Escape');
+      assert.equal(await browseLinks.isVisible(), false);
+      const footer = page.locator('.site-end');
+      assert.equal(await footer.getByRole('navigation', { name: 'Tools' }).getByRole('link').count(), 13);
       assert.equal(await footer.getByRole('link', { name: 'Microsoft Store' }).getAttribute('href'), 'https://apps.microsoft.com/detail/9P3RWFQ5TPCV');
       const footerBox = await footer.boundingBox();
       assert.ok(footerBox.x >= -1 && footerBox.x + footerBox.width <= width + 1);
@@ -97,7 +107,7 @@ function samplePdf() {
     }
     await page.setViewportSize({ width: 320, height: 480 });
     await page.goto(origin, { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: 'Search tools', exact: true }).first().click();
+    await page.locator('.masthead-search').click();
     const searchDialog = page.locator('dialog:has(> .tool-search-content)');
     const searchField = searchDialog.getByRole('combobox', { name: 'Search tools' });
     const closeSearch = searchDialog.getByRole('button', { name: 'Close', exact: true });
@@ -148,7 +158,7 @@ function samplePdf() {
     assert.equal(await page.locator('#catalog a:visible').count(), 1);
     await page.setViewportSize({ width: 393, height: 852 });
     await page.goto(origin, { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: 'Browse', exact: true }).click();
+    await page.locator('nav[aria-label="Primary"]').getByRole('button', { name: 'Browse', exact: true }).click();
     const drawer = page.getByRole('dialog', { name: 'Browse tools' });
     assert.equal(await drawer.getByRole('link', { name: 'All tools' }).count(), 0);
     await page.keyboard.press('Escape');
@@ -206,7 +216,7 @@ function samplePdf() {
     console.log('Desktop viewport bounds passed at 1024×600, 1280×720 and 1920×1080');
 
     await page.goto(origin, { waitUntil: 'networkidle' });
-    await page.locator('.workspace-dashboard').getByRole('link', { name: 'Contact', exact: true }).first().click();
+    await page.locator('.site-end').getByRole('link', { name: 'Contact', exact: true }).click();
     await page.getByRole('heading', { name: 'Report a bug' }).waitFor();
     for (const [route, heading] of [['about', 'About ihatetool'], ['privacy', 'Keep your work on this device'], ['windows', 'ihatetool for Windows']]) {
       await page.goto(origin + '/' + route + '/');
@@ -221,7 +231,8 @@ function samplePdf() {
     await infoRail.getByRole('button', { name: 'Collapse sidebar' }).click();
     await infoRail.getByRole('button', { name: 'Expand sidebar' }).click();
     await page.setViewportSize({ width: 320, height: 780 });
-    await page.getByRole('button', { name: 'Browse', exact: true }).click();
+    await page.locator('.masthead-menu summary').click();
+    await page.locator('.masthead-sidebar').click();
     await infoRail.getByRole('link', { name: 'Favorites', exact: true }).waitFor();
     await page.keyboard.press('Escape');
     assert.ok(await page.locator('.info-hero').evaluate(element => element.getBoundingClientRect().right <= innerWidth));
