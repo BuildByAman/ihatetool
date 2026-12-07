@@ -167,7 +167,7 @@ function samplePdf() {
     await sidebar.getByRole('button', { name: 'Expand sidebar' }).waitFor({ timeout: 10000 });
     assert.equal(await sidebar.getByRole('link', { name: 'All tools' }).count(), 0);
     await page.goto(origin + '/all-tools/');
-    assert.equal(await page.locator('#catalog a').count(), 546);
+    assert.equal(await page.locator('#catalog a').count(), 547);
     await page.getByRole('searchbox', { name: 'Search by name' }).fill('JSON Formatter');
     await page.getByRole('combobox', { name: 'Category' }).selectOption('data');
     await page.getByRole('link', { name: 'JSON Formatter', exact: true }).waitFor();

@@ -13,7 +13,7 @@ origin = 'ihatetool.site'
 public_routes = {url.path for url in urls}
 routes = {url.path for url in urls} | {'/favorites/', '/recent/', '/settings/'}
 issues = set()
-standalone = {'/all-tools/', '/about/', '/privacy/', '/contact/', '/windows/'}
+standalone = {'/all-tools/', '/about/', '/privacy/', '/contact/', '/windows/', '/tools/audio-transcription/'}
 
 if len(public_routes) != len(urls) or any(
     url.netloc != origin or url.scheme != 'https' or not url.path.endswith('/')

@@ -1,0 +1,11 @@
+.transcription-page {width:min(100%, 800px);margin:auto;padding:28px 20px 48px;}
+.transcription-page nav,.transcription-page p {color:var(--ink-3);}
+.transcription-page h1 {font-size:clamp(1.7rem, 5vw, 2.25rem);font-weight:700;margin:14px 0 8px;}
+.transcription-panel {display:grid;gap:12px;background:var(--surface);border:1px solid var(--edge);border-radius:12px;margin-block:20px;padding:16px;}
+.transcription-panel label {font-weight:650;}
+.transcription-panel textarea {width:100%;min-height:12rem;resize:vertical;border:1px solid var(--edge-strong);border-radius:8px;padding:10px;background:var(--paper);color:var(--ink);}
+.transcription-panel button {justify-self:start;border:1px solid var(--edge-strong);border-radius:8px;padding:8px 14px;}
+.transcription-panel button:disabled {opacity:.55;}
+.transcription-actions {display:flex;gap:8px;}
+#transcribe:not(:disabled) {background:var(--accent);color:var(--accent-fg);}
+#transcription-status:empty {display:none;}

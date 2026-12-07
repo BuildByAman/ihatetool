@@ -60,9 +60,10 @@ const mime = {
         try {
           const response = await page.goto(`${origin}/tools/${tool}/`, { waitUntil: 'domcontentloaded', timeout: 20000 });
           if (!response?.ok()) throw new Error(`HTTP ${response?.status()}`);
-          await page.locator('#main header h1').first().waitFor({ timeout: 10000 });
+          await page.locator('#main h1').first().waitFor({ timeout: 10000 });
+          if (tool === 'audio-transcription') await page.locator('#recording').waitFor({ timeout: 10000 });
           await page.getByText('Loading tool…', { exact: false }).waitFor({ state: 'hidden', timeout: 15000 });
-          if (mobileWidth) {
+          if (mobileWidth && tool !== 'audio-transcription') {
             const header = page.locator('#main header:has(> a:first-child + div + div + span + button)');
             await header.waitFor({ timeout: 10000 });
             const outside = await header.locator('button:visible, a:visible, summary:visible').evaluateAll(nodes =>

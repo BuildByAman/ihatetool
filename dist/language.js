@@ -219,7 +219,7 @@
     {label: 'Photos', key: 'images', href: '/images/', icon: 'M3 4h18v16H3z M3 16l6-5 4 3 4-5 4 5', tools: [['Compress image','image-compress'],['Resize image','image-resize'],['Crop image','image-crop']]},
     {label: 'PDF', key: 'pdf', href: '/pdf/', icon: 'M6 3h8l4 4v14H6z M9 12h6m-6 4h6', tools: [['Sign PDF','pdf-sign'],['Merge PDF','pdf-merge'],['Compress PDF','pdf-compress']]},
     {label: 'Video', key: 'video', href: '/#video-tools', icon: 'M3 6h13v12H3z M16 10l5-3v10l-5-3', tools: [['Video to GIF','video-to-gif'],['Compress video','video-compress'],['Trim video','video-trim']]},
-    {label: 'Audio', key: 'audio', href: '/#audio-tools', icon: 'M9 18V5l12-2v13 M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0 M21 16a3 2 0 1 1-6 0 3 2 0 0 1 6 0', tools: [['Trim audio','audio-trimmer'],['Audio converter','audio-converter'],['Join audio','audio-joiner']]},
+    {label: 'Audio', key: 'audio', href: '/#audio-tools', icon: 'M9 18V5l12-2v13 M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0 M21 16a3 2 0 1 1-6 0 3 2 0 0 1 6 0', tools: [['Trim audio','audio-trimmer'],['Audio converter','audio-converter'],['Transcribe audio','audio-transcription']]},
   ];
 
   function belongsToMedia(entry, key) {
@@ -485,7 +485,7 @@
       <ul aria-label="Sponsors">${'<li><a href="https://x.com/BuildByAman/"><span aria-hidden="true">+</span>Your logo here</a></li>'.repeat(8)}</ul></aside>
       <nav class="start-categories" aria-label="Categories"></nav>
       <section><h2>Most used</h2><div class="start-tools start-popular"></div></section>
-      <section><h2>All tools <span class="feature-count">546 tools</span></h2><p class="catalog-intro">Find tools for photos, PDFs, video, audio and more.</p><a class="start-directory" href="/all-tools/">Browse 546 tools →</a></section>
+      <section><h2>All tools <span class="feature-count">547 tools</span></h2><p class="catalog-intro">Find tools for photos, PDFs, video, audio and more.</p><a class="start-directory" href="/all-tools/">Browse 547 tools →</a></section>
       <section class="start-faq"><h2>Frequently asked questions</h2><div>
         <details open><summary>Where are my files processed?</summary><p>Local tools process the files you select in your browser. See the <a href="/privacy/">privacy policy</a> for details about network requests.</p></details>
         <details open><summary>How do I find a tool?</summary><p>Search by name, choose a category, or browse the <a href="/all-tools/">full directory</a>.</p></details>
