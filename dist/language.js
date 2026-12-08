@@ -550,14 +550,26 @@
       const link = document.createElement('a');
       link.href = original.href;
       const icon = original.querySelector('svg')?.cloneNode(true);
-      if (icon) link.append(icon);
+      if (icon) {
+        link.append(icon);
+        const art = icon.cloneNode(true);
+        art.classList.add('feature-art');
+        art.setAttribute('aria-hidden', 'true');
+        art.setAttribute('viewBox', '-10 -9 43 40');
+        art.setAttribute('stroke-width', '1');
+        const sheet = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        sheet.innerHTML = '<rect x="-6" y="-5" width="31" height="29" rx="3" transform="rotate(-9 10 10)" fill="var(--surface)" stroke="currentColor"/><rect x="-2" y="-3" width="31" height="30" rx="3" fill="var(--surface)" stroke="currentColor"/>';
+        art.prepend(sheet);
+        link.append(art);
+      }
       const name = document.createElement('span');
       name.textContent = original.textContent.trim();
       const copy = document.createElement('span');
       copy.className = 'tool-card-copy';
       copy.append(name);
       link.append(copy);
-      popular.append(link);
+      if (new URL(link.href).pathname === '/tools/pdf-merge/') popular.prepend(link);
+      else popular.append(link);
     }
     const featured = page.querySelector('.start-popular').parentElement;
     page.querySelector('.start-intro').after(featured);
