@@ -1578,7 +1578,7 @@ html[data-theme="dark"] {--category-description:#d4d4d8;}
 [data-theme=dark] .layout-home .start-intro::before {opacity:.43;}
 .layout-home .start-intro h1 {font-family:Arial,sans-serif;font-size:clamp(40px,6.6vw,96px);line-height:.96;letter-spacing:-.061em;}
 .layout-home .start-intro p {max-width:920px;font:400 clamp(16px,1.65vw,24px)/1.62 Arial,sans-serif;margin:clamp(22px,3vw,44px) 0 clamp(28px,3.5vw,52px);}
-.layout-home .start-search {min-height:clamp(54px,6.4vw,92px);width:95%;border-radius:20px;padding-inline:clamp(16px,2vw,30px);font-size:clamp(16px,1.6vw,24px);}
+.layout-home .start-search {min-height:clamp(48px,5.4vw,78px);padding-block:8px;width:95%;border-radius:20px;padding-inline:clamp(16px,2vw,30px);font-size:clamp(16px,1.6vw,24px);}
 @media(min-width:1200px){
  .layout-home .studio-header {position:absolute;inset-block-start:0;inset-inline-end:0;z-index:2;background:var(--paper-2);border-bottom:1px solid var(--edge);border-end-start-radius:38px;padding:9px 18px 9px 28px;gap:8px;}
  .layout-home .studio-header :is(a,button) {background:transparent;border:0;}
