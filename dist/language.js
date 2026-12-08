@@ -278,6 +278,68 @@
       link.dataset.railCategory = label.toLowerCase();
       rail.append(link);
     }
+    const toggle = document.createElement('button');
+    toggle.className = 'studio-panel-toggle';
+    toggle.type = 'button';
+    toggle.setAttribute('aria-label', 'Toggle sidebar');
+    toggle.setAttribute('aria-controls', 'studio-navigation');
+    toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16"/></svg>';
+    function expand(open) {
+      document.body.classList.toggle('studio-folded', !open);
+      toggle.setAttribute('aria-expanded', String(open));
+    }
+    let open = true;
+    try { open = localStorage.getItem('studio-panel') !== 'closed'; } catch {}
+    expand(open);
+    toggle.addEventListener('click', () => {
+      const next = toggle.getAttribute('aria-expanded') !== 'true';
+      expand(next);
+      try { localStorage.setItem('studio-panel', next ? 'open' : 'closed'); } catch {}
+    });
+    rail.prepend(toggle);
+    const panel = document.createElement('div');
+    panel.id = 'studio-navigation';
+    panel.innerHTML = `<div class="studio-panel-head"><strong translate="no">ihatetool</strong><p>File tools for your browser.</p></div>
+      <a class="studio-find" href="/all-tools/#query">⌕　Search all tools…</a>
+      <div class="studio-links"></div>`;
+    const list = panel.querySelector('.studio-links');
+    const folder = 'M3 6h7l2 2h9v12H3z';
+    function row(label, href, icon, key) {
+      const link = document.createElement('a');
+      link.href = href;
+      link.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg><span>${label}</span>`;
+      if (key) link.dataset.studio = key;
+      list.append(link);
+    }
+    row('Home', '/', entries[0].icon);
+    row('Recent files', '/recent/', 'M4 9a8 8 0 1 1 0 6 M4 4v5h5 M12 7v5l4 2');
+    row('Favorites', '/favorites/', 'm12 3 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z');
+    const heading = document.createElement('h2');
+    heading.textContent = 'Studios';
+    list.append(heading);
+    for (const item of [...featuredCategories].sort((a,b) => Number(b.key === 'pdf') - Number(a.key === 'pdf'))) {
+      row(item.label, item.href, item.icon, item.key);
+    }
+    for (const [name, href] of categories.slice(2)) row(name, href, folder, href.split('/')[1]);
+    row('All tools', '/all-tools/', folder);
+    row('Settings', '/settings/', 'M3 6h18M3 12h18M3 18h18M8 3v6m8 0v6m-8 0v6');
+    const desktop = matchMedia('(min-width:1024px)');
+    function placePanel() {
+      if (desktop.matches) rail.append(panel);
+      else masthead.querySelector('.browse-heading').after(panel);
+    }
+    placePanel();
+    desktop.addEventListener('change', placePanel);
+    readDirectory().then(source => {
+      for (const link of list.querySelectorAll('[data-studio]')) {
+        const key = link.dataset.studio;
+        const media = key === 'video' || key === 'audio';
+        const links = [...source.querySelectorAll(`#catalog [data-category="${media ? 'media' : key}"] li a`)];
+        const count = document.createElement('small');
+        count.textContent = String(media ? links.filter(entry => belongsToMedia(entry, key)).length : links.length);
+        link.append(count);
+      }
+    }).catch(() => {});
     return rail;
   }
 
@@ -618,9 +680,9 @@
     const section = path.startsWith('/tools/') ? (toolCategory ? '/' + toolCategory + '/' : '/all-tools/') : path;
     toolRail ||= createToolRail();
     if (!toolRail.isConnected) masthead.after(toolRail);
-    for (const link of toolRail.children) {
+    for (const link of document.querySelectorAll('.tool-rail > a, #studio-navigation .studio-links a')) {
       const target = new URL(link.href);
-      const selected = !link.classList.contains('rail-brand') && (target.hash ? target.hash === location.hash : target.pathname === section && (!location.hash || section !== '/'));
+      const selected = !link.classList.contains('rail-brand') && (target.hash ? target.hash === location.hash : split(target.pathname)[1] === section && (!location.hash || section !== '/'));
       if (selected && !link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'page');
       else if (!selected && link.hasAttribute('aria-current')) link.removeAttribute('aria-current');
     }
