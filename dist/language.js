@@ -1,6 +1,19 @@
 (() => {
   'use strict';
 
+  let installPrompt;
+  let installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+  });
+  window.addEventListener('appinstalled', () => {
+    installed = true;
+    installPrompt = null;
+    document.querySelector('.studio-install')?.setAttribute('hidden', '');
+    document.querySelector('.install-help')?.setAttribute('hidden', '');
+  });
+
   const names = { en: 'English', zh: '简体中文', ja: '日本語', fr: 'Français', ar: 'العربية' };
   const labels = { en: 'Language', zh: '语言', ja: '言語', fr: 'Langue', ar: 'اللغة' };
   const topLabels = { en: 'Back to top', zh: '返回顶部', ja: 'ページ上部へ', fr: 'Retour en haut', ar: 'العودة إلى الأعلى' };
@@ -502,7 +515,7 @@
     const page = document.createElement('article');
     page.className = 'start-page';
     page.innerHTML = `
-      <header class="studio-header"><a href="/windows/">Install app</a><button class="studio-theme" type="button" aria-label="Toggle theme">◐</button></header>
+      <header class="studio-header"><button class="studio-install" type="button">Install app</button><span class="install-help" role="status" hidden></span><button class="studio-theme" type="button" aria-label="Toggle theme">◐</button></header>
       <section class="start-intro"><h1><span>Create with ease.</span><span>All in your browser.</span></h1>
       <p>ihatetool brings everyday file work into one place. Edit photos, work with PDFs, and transform video or audio directly on your device. Open a tool and get to work without creating an account.</p>
       <button class="start-search" aria-label="Search tools" type="button" aria-haspopup="dialog"><span aria-hidden="true">What would you like to do?</span><kbd aria-hidden="true">Ctrl K</kbd></button></section>
@@ -559,6 +572,25 @@
     }
     const featured = page.querySelector('.start-popular').parentElement;
     page.querySelector('.start-intro').after(featured);
+    const installButton = page.querySelector('.studio-install');
+    const help = page.querySelector('.install-help');
+    installButton.hidden = Boolean(installed);
+    installButton.addEventListener('click', async () => {
+      const prompt = installPrompt;
+      installPrompt = null;
+      help.hidden = true;
+      if (prompt) {
+        try {
+          await prompt.prompt();
+          return;
+        } catch { /* The browser may have invalidated this request. */ }
+      }
+      const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      help.textContent = apple ? 'In Safari, tap Share, then Add to Home Screen.'
+        : /Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent) ? 'In Safari, choose File → Add to Dock.'
+        : 'Look for Install app in your browser menu. In Chrome, check Cast, save and share.';
+      help.hidden = false;
+    });
     page.querySelector('.studio-theme').addEventListener('click', () => masthead.querySelector('.masthead-theme').click());
     page.querySelector('.start-search').addEventListener('click', () => dashboard.querySelector('.workspace-search').click());
     page.querySelector('.start-workspace').addEventListener('click', event => {
