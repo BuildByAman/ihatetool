@@ -1689,3 +1689,7 @@ html[data-theme="dark"] {--category-description:#d4d4d8;}
 .layout-home .start-tool-groups .start-tools a > svg.card-action-badge,.directory-page #catalog li a > svg.card-action-badge {
  position:absolute;right:56px;top:52px;width:13px;height:13px;margin:0;padding:0;border:0;background:transparent;border-radius:0;color:#a27a99;pointer-events:none;
 }
+@media(min-width:1024px){
+ .site-chrome-ready .tool-rail {overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;}
+ .tool-rail > :is(a,button) {flex-shrink:0;}
+}

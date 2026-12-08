@@ -266,9 +266,24 @@
     const rail = document.createElement('nav');
     rail.className = 'tool-rail';
     rail.setAttribute('aria-label', 'Tool categories');
+    const categoryIcons = {
+      Data: 'M3 4h18v16H3z M3 9h18M3 14h18M9 4v16',
+      Developer: 'm8 6-6 6 6 6m8-12 6 6-6 6m-3-15-3 18',
+      Text: 'M3 5h18M12 5v15m-4 0h8',
+      Design: 'm4 20 2-6L17 3l4 4L10 18z',
+      Files: 'M2 6h8l2 2h10v12H2z',
+      Utilities: 'M20 3a6 6 0 0 0-8 8L3 20l2 2 9-9a6 6 0 0 0 7-8l-4 4-3-3z',
+      Business: 'M3 7h18v14H3z M8 7V4h8v3M3 12q9 5 18 0',
+      Social: 'M3 4h18v12H9l-6 5z M7 9h10',
+      Security: 'M12 2l8 4v6q0 6-8 10-8-4-8-10V6z',
+      Media: 'M3 4h18v16H3z M9 8l7 4-7 4z',
+    };
+    const otherStudios = categories.filter(([, href]) => !featuredCategories.some(item => item.href === href))
+      .map(([label, href]) => ({label, href, icon: categoryIcons[label]}));
     const entries = [
       {label: 'Home', href: '/', icon: 'M3 11 12 4l9 7v9H3z M9 20v-7h6v7'},
       ...featuredCategories,
+      ...otherStudios,
     ];
     for (const {label, href, icon} of entries) {
       const link = document.createElement('a');
@@ -320,7 +335,7 @@
     for (const item of [...featuredCategories].sort((a,b) => Number(b.key === 'pdf') - Number(a.key === 'pdf'))) {
       row(item.label, item.href, item.icon, item.key);
     }
-    for (const [name, href] of categories.slice(2)) row(name, href, folder, href.split('/')[1]);
+    for (const {label, href, icon} of otherStudios) row(label, href, icon, href.split('/')[1]);
     row('All tools', '/all-tools/', folder);
     row('Settings', '/settings/', 'M3 6h18M3 12h18M3 18h18M8 3v6m8 0v6m-8 0v6');
     const desktop = matchMedia('(min-width:1024px)');
