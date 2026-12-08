@@ -516,14 +516,13 @@
           title.textContent = name;
           const grid = document.createElement('div');
           grid.className = 'start-tools';
-          const symbol = {
-            Convert: 'M3 7h17l-4-4m4 4-4 4M21 17H4l4-4m-4 4 4 4',
-            Compress: 'M4 4l6 6m0-5v5H5m15-6-6 6m0-5v5h5M4 20l6-6m-5 0h5v5m10 1-6-6m5 0h-5v5',
-            'Resize & crop': 'M6 3v15h15M3 6h15v15',
-            Privacy: 'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z',
-          }[name] || featuredCategories.find(item => item.key === group.dataset.category)?.icon || 'M5 4h14v16H5z M8 8h8m-8 4h8m-8 4h5';
           for (const tool of tools) {
-            tool.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${symbol}"/></svg>`);
+            const slug = new URL(tool.href).pathname.split('/').filter(Boolean).pop();
+            tool.dataset.cardCategory = group.dataset.category;
+            tool.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="/art/card-icons.svg#${slug}"/></svg>`);
+            const badge = tool.firstElementChild.cloneNode(true);
+            badge.classList.add('card-action-badge');
+            tool.append(badge);
           }
           grid.append(...tools);
           block.append(title, grid);

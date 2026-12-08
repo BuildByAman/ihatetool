@@ -8,6 +8,11 @@ const groups = [...document.querySelectorAll('[data-category]')].map(group => ({
 
 for (const { group } of groups) {
   for (const link of group.querySelectorAll('a[data-caption]')) {
+    const slug = new URL(link.href).pathname.split('/').filter(Boolean).pop();
+    link.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="/art/card-icons.svg#${slug}"/></svg>`);
+    const badge = link.firstElementChild.cloneNode(true);
+    badge.classList.add('card-action-badge');
+    link.append(badge);
     const caption = document.createElement('small');
     caption.className = 'tool-card-caption';
     caption.textContent = link.dataset.caption;
