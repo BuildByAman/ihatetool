@@ -29,8 +29,8 @@
 
   function placeBadge() {
     const path = location.pathname.match(/^\/(?:(en|zh|ja|fr|ar)\/)?$/);
-    const hero = path && (document.querySelector('.start-page .start-sponsors'));
-    if (!hero || !total) {
+    const heading = path && document.querySelector('.category-overview > header');
+    if (!heading || !total) {
       if (badge.isConnected) badge.remove();
       return;
     }
@@ -38,7 +38,7 @@
     const value = new Intl.NumberFormat(language).format(total);
     if (number.textContent !== value) number.textContent = value;
     if (label.textContent !== labels[language]) label.textContent = labels[language];
-    if (hero.nextElementSibling !== badge) hero.after(badge);
+    if (badge.parentElement !== heading) heading.append(badge);
   }
 
   function refresh() {

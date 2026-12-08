@@ -597,7 +597,7 @@
       <button class="start-search" aria-label="Search tools" type="button" aria-haspopup="dialog"><span aria-hidden="true">What would you like to do?</span><kbd aria-hidden="true">Ctrl K</kbd></button></section>
       <aside class="start-sponsors" aria-label="Sponsors"><div><strong>SUPPORTED BY</strong><a href="https://x.com/BuildByAman/">Advertise ↗</a></div>
       <ul aria-label="Sponsors">${'<li><a href="https://x.com/BuildByAman/"><span aria-hidden="true">+</span>Your logo here</a></li>'.repeat(8)}</ul></aside>
-      <nav class="start-categories" aria-label="Categories"></nav>
+      <section class="category-overview"><header><h2>Tool categories</h2></header><nav class="start-categories" aria-label="Categories"></nav></section>
       <section><h2>Most used</h2><div class="start-tools start-popular"></div></section>
       <section><h2>All tools <span class="feature-count">547 tools</span></h2><p class="catalog-intro">Find tools for photos, PDFs, video, audio and more.</p><a class="start-directory" href="/all-tools/">Browse 547 tools →</a></section>
       <section class="start-faq"><h2>Frequently asked questions</h2><div>
