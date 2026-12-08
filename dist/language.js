@@ -502,20 +502,6 @@
     const page = document.createElement('article');
     page.className = 'start-page';
     page.innerHTML = `
-      <aside class="studio-sidebar" aria-label="Workspace">
-        <a class="studio-brand" href="/">ihatetool</a>
-        <button class="studio-search" type="button">Search all tools</button>
-        <nav aria-label="Workspace pages">
-          <a href="/" aria-current="page">Home</a>
-          <a href="/recent/">Recent files</a>
-          <a href="/favorites/">Favorites</a>
-        </nav>
-        <nav aria-label="Tool categories">
-          <h2>Tool categories</h2>
-          ${categories.map(([name, href]) => `<a href="${href}">${name}</a>`).join('')}
-          <a href="/all-tools/">All tools</a>
-        </nav>
-      </aside>
       <header class="studio-header"><a href="/windows/">Install app</a><button class="studio-theme" type="button" aria-label="Toggle theme">◐</button></header>
       <section class="start-intro"><h1><span>Create with ease.</span><span>All in your browser.</span></h1>
       <p>ihatetool brings everyday file work into one place. Edit photos, work with PDFs, and transform video or audio directly on your device. Open a tool and get to work without creating an account.</p>
@@ -573,7 +559,6 @@
     }
     const featured = page.querySelector('.start-popular').parentElement;
     page.querySelector('.start-intro').after(featured);
-    page.querySelector('.studio-search').addEventListener('click', () => page.querySelector('.start-search').click());
     page.querySelector('.studio-theme').addEventListener('click', () => masthead.querySelector('.masthead-theme').click());
     page.querySelector('.start-search').addEventListener('click', () => dashboard.querySelector('.workspace-search').click());
     page.querySelector('.start-workspace').addEventListener('click', event => {

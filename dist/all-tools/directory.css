@@ -78,3 +78,12 @@
   .directory-page #catalog ul {grid-template-columns:minmax(0,1fr);}
   .directory-page #catalog li a {min-height:76px;}
 }
+
+.directory-page #main > h1 {font-size:clamp(2rem,3.5vw,3.3rem);line-height:1.1;font-weight:700;}
+.directory-page .filters:not([hidden]) {grid-template-columns:minmax(0,1fr);}
+.directory-page .filters label[hidden] {display:none;}
+.directory-page .directory-categories {gap:8px;border:0;}
+.directory-page .directory-categories button {border-radius:999px;padding:8px 16px;font-weight:500;}
+.directory-page #catalog section h2 {display:flex;align-items:center;gap:16px;font-size:1.15rem;font-weight:650;}
+.directory-page #catalog section h2::after {content:"";flex:1;border-top:1px solid var(--edge);}
+.directory-page #catalog li a {height:100%;align-content:start;}

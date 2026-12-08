@@ -308,11 +308,10 @@ header[class*="md:hidden"]:has(> a[href="/"]) > a[href="/"] .uppercase {
   padding-inline: clamp(1rem, 4vw, 3rem);
 }
 .directory-page #catalog section {
-  background: var(--surface);
-  border-color: var(--edge);
+  background: transparent;
+  border: 0;
 }
 .directory-page #catalog li a:hover {
-  border-radius: 6px;
   background: var(--hover);
 }
 @media (min-width: 1180px) {
@@ -1547,7 +1546,7 @@ html[data-theme="dark"] {--category-description:#d4d4d8;}
   --ink:#f5f5f5;--ink-2:#c1c1c1;--ink-3:#ababab;--edge:#303030;
   --edge-strong:#424242;--hover:#242424;--active:#303030;--accent:#e2e2e2;--accent-fg:#171717;
 }
-.studio-sidebar,.studio-header {display:none;}
+.studio-header {display:none;}
 .layout-home .start-page {max-width:1480px;padding-inline:clamp(20px,3.4vw,52px);}
 .layout-home .start-intro {max-width:none;padding:clamp(24px,5vw,74px) 0 0;}
 .layout-home .start-intro h1 {font:750 clamp(2.15rem,5.5vw,5.6rem)/.99 system-ui,sans-serif;letter-spacing:-.065em;}
@@ -1563,13 +1562,6 @@ html[data-theme="dark"] {--category-description:#d4d4d8;}
 .layout-home .start-popular a:first-child .tool-card-caption {color:var(--paper-2);}
 .layout-home .start-page > section > h2 {font-size:clamp(1.4rem,2.4vw,2rem);letter-spacing:-.04em;}
 @media(min-width:1200px) {
-  body.layout-home.site-chrome-ready {--studio-sidebar-width:230px;padding-inline-start:calc(var(--rail-width) + var(--studio-sidebar-width));}
-  .studio-sidebar {display:flex;position:fixed;z-index:20;inset-block:0;inset-inline-start:var(--rail-width);width:var(--studio-sidebar-width);padding:24px 14px;flex-direction:column;gap:12px;overflow:auto;background:var(--paper-2);border-inline-end:1px solid var(--edge);}
-  .studio-sidebar :is(a,button) {display:block;text-align:start;padding:8px 10px;border-radius:8px;font-size:.9rem;}
-  .studio-sidebar :is(a,button):hover,.studio-sidebar [aria-current=page] {background:var(--active);}
-  .studio-sidebar .studio-brand {font-size:1.15rem;font-weight:750;}
-  .studio-sidebar .studio-search {border:1px solid var(--edge);background:var(--surface);color:var(--ink-3);}
-  .studio-sidebar h2 {color:var(--ink-3);font-size:.8rem;font-weight:700;margin:10px;}
   .studio-header {display:flex;justify-content:flex-end;align-items:center;gap:14px;}
   .studio-header :is(a,button) {border:1px solid var(--edge);padding:6px 12px;background:var(--surface);border-radius:8px;}
 }

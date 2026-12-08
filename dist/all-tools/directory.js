@@ -33,6 +33,7 @@ for (const option of category.options) {
   categoryButtons.append(button);
 }
 document.querySelector('.filters').after(categoryButtons);
+category.closest('label').hidden = true;
 
 function filter() {
   for (const button of categoryButtons.children) {
