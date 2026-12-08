@@ -1318,9 +1318,10 @@ html:not([data-theme=dark]) .start-categories [data-feature=audio] {--tile-accen
   .site-masthead .masthead-search {background:transparent;border-color:transparent;}
   .site-masthead .masthead-search:hover {background:var(--surface);border-color:var(--edge);}
 }
-.start-tabs {gap:3px;overflow-x:auto;flex-wrap:nowrap;}
-.start-tabs button {background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;white-space:nowrap;padding:10px 13px;}
-.start-tabs button[aria-pressed=true] {background:transparent;border-color:var(--rail-accent,var(--accent));color:var(--ink);}
+.start-tabs {gap:8px;flex-wrap:wrap;}
+.start-tabs button {background:transparent;border:1px solid var(--edge);border-radius:999px;max-width:100%;overflow-wrap:anywhere;padding:8px 14px;}
+.start-tabs button:is(:hover,:focus-visible) {border-color:var(--edge-strong);color:var(--ink);}
+.start-tabs button[aria-pressed=true] {background:var(--active);border-color:var(--edge-strong);color:var(--ink);}
 .start-subfilters {display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;}
 .start-subfilters button {border:1px solid var(--edge);border-radius:999px;padding:5px 12px;color:var(--ink-3);}
 .start-subfilters button[aria-pressed=true] {background:var(--accent);color:var(--accent-fg);border-color:var(--accent);}
@@ -1349,7 +1350,7 @@ html:not([data-theme=dark]) .start-categories [data-feature=audio] {--tile-accen
 .footer-heart {color:var(--accent);font-size:1.25rem;margin-inline-end:8px;}
 .start-tabs button {display:inline-flex;align-items:center;gap:8px;}
 .start-tabs button svg {width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;}
-.start-tabs button[aria-pressed=true] svg {color:var(--rail-accent,var(--accent));}
+.start-tabs button svg {flex:none;}
 
 dialog:has(> .tool-search-content) {
   width:min(calc(100vw - 24px),560px);

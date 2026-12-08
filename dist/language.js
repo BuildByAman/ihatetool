@@ -386,7 +386,9 @@
         const group = groups.find(item => item.dataset.category === count.dataset.featureCount);
         if (group) count.textContent = group.querySelectorAll('li a').length;
       }
-      groups.sort((a, b) => Number(b.dataset.category === 'images') - Number(a.dataset.category === 'images'));
+      const categoryOrder = new Map(featuredCategories.map(({ key }, index) => [key, index]));
+      groups.sort((a, b) => (categoryOrder.get(a.dataset.category) ?? categoryOrder.size) -
+        (categoryOrder.get(b.dataset.category) ?? categoryOrder.size));
       const tabs = document.createElement('div');
       tabs.className = 'start-tabs';
       const list = document.createElement('div');
