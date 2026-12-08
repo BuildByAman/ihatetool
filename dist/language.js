@@ -182,6 +182,8 @@
     });
   }
 
+  const themeIcon = '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 0 0 15z" fill="currentColor" stroke="none"/></svg>';
+
   function createMasthead() {
     const element = document.createElement('header');
     element.className = 'site-masthead';
@@ -229,8 +231,7 @@
     theme.type = 'button';
     theme.className = 'masthead-theme';
     theme.setAttribute('aria-label', 'Toggle theme');
-    theme.innerHTML = `<svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14a9 9 0 0 1-10.8-10.8A9 9 0 1 0 20.8 14Z"/></svg>
-      <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>`;
+    theme.innerHTML = themeIcon;
     theme.addEventListener('click', () => {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       const nativeToggle = document.querySelector('button[aria-label="Switch to ' + next + ' theme"]');
@@ -591,7 +592,7 @@
     const page = document.createElement('article');
     page.className = 'start-page';
     page.innerHTML = `
-      <header class="studio-header"><button class="studio-install" type="button">Install app</button><span class="install-help" role="status" hidden></span><button class="studio-theme" type="button" aria-label="Toggle theme">◐</button></header>
+      <header class="studio-header"><button class="studio-install" type="button">Install app</button><span class="install-help" role="status" hidden></span><button class="studio-theme" type="button" aria-label="Toggle theme">${themeIcon}</button></header>
       <section class="start-intro"><h1><span>Create with ease.</span><span>All in your browser.</span></h1>
       <p>ihatetool brings everyday file work into one place. Edit photos, work with PDFs, and transform video or audio directly on your device. Open a tool and get to work without creating an account.</p>
       <button class="start-search" aria-label="Search tools" type="button" aria-haspopup="dialog"><span aria-hidden="true">What would you like to do?</span><kbd aria-hidden="true">Ctrl K</kbd></button></section>

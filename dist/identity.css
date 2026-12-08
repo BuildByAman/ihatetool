@@ -1413,8 +1413,6 @@ dialog:has(> .tool-search-content)::backdrop {background:#0009;backdrop-filter:b
 @media(max-width:1023px) {
   .site-masthead:has(.masthead-menu[open]) > .locale-menu {display:block;position:fixed;inset-block-start:10px;inset-inline-start:calc(min(83vw,380px) - 94px);z-index:250;}
 }
-.masthead-theme .theme-sun,[data-theme=dark] .masthead-theme .theme-moon {display:none;}
-[data-theme=dark] .masthead-theme .theme-sun {display:block;}
 
 .tool-card-copy {display:grid;gap:3px;min-width:0;}
 .tool-card-caption {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-3);font-size:.8rem;font-weight:400;}
