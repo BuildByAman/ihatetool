@@ -500,9 +500,24 @@
     const page = document.createElement('article');
     page.className = 'start-page';
     page.innerHTML = `
-      <section class="start-intro"><h1>File tools that never upload your files</h1>
-      <p>Photos, PDF, video and audio, all processed in your browser. <strong>Your files stay on your device.</strong></p>
-      <button class="start-search" aria-label="Search tools" type="button" aria-haspopup="dialog"><span aria-hidden="true">Search tools, e.g. compress, merge, resize</span><kbd aria-hidden="true">Ctrl K</kbd></button></section>
+      <aside class="studio-sidebar" aria-label="Workspace">
+        <a class="studio-brand" href="/">ihatetool</a>
+        <button class="studio-search" type="button">Search all tools</button>
+        <nav aria-label="Workspace pages">
+          <a href="/" aria-current="page">Home</a>
+          <a href="/recent/">Recent files</a>
+          <a href="/favorites/">Favorites</a>
+        </nav>
+        <nav aria-label="Tool categories">
+          <h2>Tool categories</h2>
+          ${categories.map(([name, href]) => `<a href="${href}">${name}</a>`).join('')}
+          <a href="/all-tools/">All tools</a>
+        </nav>
+      </aside>
+      <header class="studio-header"><a href="/windows/">Install app</a><button class="studio-theme" type="button" aria-label="Toggle theme">◐</button></header>
+      <section class="start-intro"><h1><span>Create with ease.</span><span>All in your browser.</span></h1>
+      <p>ihatetool brings everyday file work into one place. Edit photos, work with PDFs, and transform video or audio directly on your device. Open a tool and get to work without creating an account.</p>
+      <button class="start-search" aria-label="Search tools" type="button" aria-haspopup="dialog"><span aria-hidden="true">What would you like to do?</span><kbd aria-hidden="true">Ctrl K</kbd></button></section>
       <aside class="start-sponsors" aria-label="Sponsors"><div><strong>SUPPORTED BY</strong><a href="https://x.com/BuildByAman/">Advertise ↗</a></div>
       <ul aria-label="Sponsors">${'<li><a href="https://x.com/BuildByAman/"><span aria-hidden="true">+</span>Your logo here</a></li>'.repeat(8)}</ul></aside>
       <nav class="start-categories" aria-label="Categories"></nav>
@@ -542,6 +557,10 @@
       link.append(copy);
       popular.append(link);
     }
+    const featured = page.querySelector('.start-popular').parentElement;
+    page.querySelector('.start-intro').after(featured);
+    page.querySelector('.studio-search').addEventListener('click', () => page.querySelector('.start-search').click());
+    page.querySelector('.studio-theme').addEventListener('click', () => masthead.querySelector('.masthead-theme').click());
     page.querySelector('.start-search').addEventListener('click', () => dashboard.querySelector('.workspace-search').click());
     page.querySelector('.start-workspace').addEventListener('click', event => {
       const open = main.classList.toggle('file-workspace-open');

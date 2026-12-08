@@ -54,7 +54,7 @@ function samplePdf() {
     for (const width of [320, 393, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(origin, { waitUntil: 'networkidle' });
-      assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(250, 250, 250)');
+      assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(247, 247, 247)');
       assert.equal(await page.locator('#main').evaluate(el => {
         const bounds = el.getBoundingClientRect();
         return bounds.left >= 0 && bounds.right <= innerWidth + 1 && bounds.bottom <= innerHeight + 1;
@@ -158,7 +158,7 @@ function samplePdf() {
     await page.getByRole('dialog', { name: 'Search tools' }).waitFor();
     await page.keyboard.press('Escape');
     await page.getByRole('dialog', { name: 'Search tools' }).waitFor({ state: 'hidden' });
-    const categoryRail = page.getByRole('navigation', { name: 'Tool categories' });
+    const categoryRail = page.locator('.tool-rail');
     assert.equal(await categoryRail.getByRole('link').count(), 5);
     await page.locator('.masthead-menu summary').click();
     await page.locator('.masthead-sidebar').click();
