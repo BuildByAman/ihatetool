@@ -425,6 +425,60 @@
     if (description && toolbar.nextElementSibling !== toolDescription) toolbar.after(toolDescription);
   }
 
+  async function updateToolNavigation(path) {
+    const panel = document.querySelector('#studio-navigation');
+    if (!panel || panel.dataset.route === path) return;
+    panel.dataset.route = path;
+    panel.querySelector('.studio-tool-list')?.remove();
+    if (!path.startsWith('/tools/')) return;
+    try {
+      const catalog = await readDirectory();
+      const group = catalog.querySelector(`#catalog a[href="${CSS.escape(path)}"]`)?.closest('[data-category]');
+      if (!group || panel.dataset.route !== path) return;
+      const section = document.createElement('section');
+      section.className = 'studio-tool-list';
+      section.innerHTML = '<h2></h2><input type="search" placeholder="Search these tools" aria-label="Search these tools"><a href="/all-tools/">All tools →</a><nav aria-label="Tools in this studio"></nav>';
+      section.querySelector('h2').textContent = group.querySelector('h2').textContent;
+      const nav = section.querySelector('nav');
+      for (const original of group.querySelectorAll('li a')) {
+        const link = document.createElement('a');
+        link.href = original.getAttribute('href');
+        link.textContent = original.textContent;
+        if (original.getAttribute('href') === path) link.setAttribute('aria-current', 'page');
+        nav.append(link);
+      }
+      section.querySelector('input').addEventListener('input', event => {
+        const query = event.target.value.trim().toLocaleLowerCase();
+        for (const link of nav.children) link.hidden = !link.textContent.toLocaleLowerCase().includes(query);
+      });
+      panel.prepend(section);
+    } catch { /* The shared navigation remains available offline. */ }
+  }
+
+  let compressionMode;
+  function mountCompressionOptions(workspace) {
+    const upload = workspace?.querySelector('.dropzone');
+    const previous = workspace?.querySelector('.compression-options');
+    if (!upload) {
+      previous?.remove();
+      if (compressionMode !== undefined) {
+        const modes = workspace?.querySelectorAll('button[aria-pressed] > span.font-medium');
+        const selected = modes?.[compressionMode];
+        if (selected) {
+          compressionMode = undefined;
+          selected.parentElement.click();
+        }
+      }
+      return;
+    }
+    if (previous) return;
+    const panel = document.createElement('aside');
+    panel.className = 'compression-options';
+    panel.innerHTML = '<h2>Output settings</h2><label>Compression mode<select><option>Optimize structure</option><option>Reduce to images</option></select></label><p>Optimize structure keeps text selectable. Reduce to images renders pages as JPEGs.</p>';
+    panel.querySelector('select').addEventListener('change', event => { compressionMode = event.target.selectedIndex; });
+    workspace.querySelector(':scope > footer')?.before(panel);
+  }
+
   function mountCategoryPreviews(main) {
     for (const category of main.querySelectorAll('[aria-labelledby="cats-h"] > ul > li')) {
       if (category.querySelector('.category-preview')) continue;
@@ -713,6 +767,9 @@
       mountStartPage(main, scroller);
     }
     mountToolBreadcrumb(scroller, path);
+    updateToolNavigation(path);
+    if (path === '/tools/pdf-compress/') mountCompressionOptions(main.querySelector('.anim-workspace'));
+    else compressionMode = undefined;
     siteFooter ||= createSiteFooter();
     const topLabel = siteFooter.querySelector('.site-end-top span');
     const topText = topLabels[split(location.pathname)[0]] || topLabels.en;

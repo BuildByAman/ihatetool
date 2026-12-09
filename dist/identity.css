@@ -961,7 +961,7 @@ html[data-theme="dark"] {
   padding-top: clamp(.65rem, 2.6vw, 2rem);
 }
 .layout-tool:not(.layout-wide-tool) #main > div.h-full .anim-workspace {
-  width: min(100%, 52rem);
+  width: 100%;
 }
 .layout-tool #main > div.h-full .anim-workspace > header {
   background: transparent;
@@ -1703,3 +1703,35 @@ html[data-theme="dark"] {--category-description:#d4d4d8;}
 .category-overview .feature-action {margin-top:10px;padding-top:10px;border-top:1px solid var(--edge);}
 @container(min-width:860px){.category-overview .start-categories {grid-template-columns:repeat(4,minmax(0,1fr));}}
 @container(max-width:470px){.category-overview .start-categories {grid-template-columns:minmax(0,1fr);}}
+
+/* Tool studios size the working canvas against the space beside navigation. */
+.layout-tool #main {container-type:inline-size;}
+.layout-tool #main > div.h-full .anim-workspace {width:100%;max-width:92rem;padding-inline:clamp(12px,2.5cqw,38px);padding-top:clamp(12px,3cqw,42px);}
+.layout-tool #main > div.h-full .anim-workspace > header {height:auto;min-height:46px;flex-wrap:wrap;gap:8px 14px;padding:8px 0;}
+.layout-tool #main > div.h-full .anim-workspace > header h1 {font:700 clamp(1.55rem,4.2cqw,3.65rem)/1.08 system-ui,sans-serif;letter-spacing:-.055em;white-space:normal;overflow-wrap:anywhere;}
+.layout-tool #main .anim-workspace > header > div {max-width:100%;}
+.layout-tool #main .tool-breadcrumb {padding-inline:0;}
+.layout-tool #main .tool-description {display:block;max-width:none;margin:0;padding:8px 0 18px;color:var(--ink-2);border-bottom:1px solid var(--edge);font-size:clamp(.9rem,1.5cqw,1.1rem);}
+.layout-tool:not(.layout-wide-tool) #main .anim-workspace .dropzone {width:100%;max-width:none;min-height:clamp(190px,28cqw,350px);border-radius:20px;background-color:var(--surface);background-image:radial-gradient(var(--edge-strong) .8px,transparent 1px);background-size:16px 16px;}
+.layout-tool #main .anim-workspace .dropzone-icon {background:var(--paper);border:1px solid var(--edge);border-radius:14px;}
+.layout-tool #main > div.h-full > section > div {max-width:90rem;}
+.layout-tool #main .transcription-page h1 {font-size:clamp(2rem,4cqw,3.65rem);letter-spacing:-.05em;}
+.layout-tool #main .transcription-panel,.compression-options {border:1px solid var(--edge);border-radius:20px;padding:clamp(16px,2cqw,32px);background:var(--surface);}
+.compression-options {margin-block:16px;align-self:start;color:var(--ink);}
+.compression-options h2,.studio-tool-list h2 {font-size:1.2rem;font-weight:700;}
+.compression-options label {display:grid;gap:8px;margin:18px 0;}
+.compression-options select,.studio-tool-list input {width:100%;border:1px solid var(--edge);border-radius:10px;background:var(--paper);padding:10px;color:var(--ink);}
+.compression-options p {color:var(--ink-2);line-height:1.6;}
+.studio-tool-list {padding:8px;min-height:0;overflow:auto;}
+.studio-tool-list input {margin:12px 0;}
+#studio-navigation:has(.studio-tool-list) > :is(.studio-links,.studio-panel-head,.studio-find) {display:none;}
+#studio-navigation .studio-tool-list a[hidden] {display:none;}
+#studio-navigation .studio-tool-list a[aria-current] {background:var(--active);color:var(--ink);}
+@container(min-width:760px){
+ .layout-tool #main .anim-workspace:has(> .compression-options) {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr);column-gap:20px;}
+ .anim-workspace:has(> .compression-options) > :is(nav,header,.tool-description,footer) {grid-column:1/-1;}
+ .layout-tool #main > div.h-full > section > div:has(> ol):has(dl) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px 40px;}
+ .layout-tool #main > div.h-full > section > div > :is(ol,ol ~ ul) {display:grid;grid-template-columns:1fr;}
+ .layout-tool #main > div.h-full > section > div > :is(ol,ol ~ p,ol ~ ul) {grid-column:1;}
+ .layout-tool #main > div.h-full > section > div > div:has(dl) {grid-column:2;grid-row:1/span 4;}
+}
