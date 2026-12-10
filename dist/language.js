@@ -380,6 +380,7 @@
         <div class="footer-badge-window"><div class="footer-badge-row">
           <a href="https://twelve.tools" target="_blank" rel="noopener noreferrer"><img src="/badges/twelve-tools-dark.svg" alt="Featured on Twelve Tools" width="200" height="54" loading="lazy"></a>
           <a href="https://nicklaunches.com/" target="_blank" rel="noopener noreferrer"><img src="/badges/nick-launches-dark.png" alt="Featured on Nick Launches" width="244" height="56" loading="lazy"></a>
+          <a href="https://thesaasdir.com/product/ihatetool?ref=badge" rel="dofollow"><img src="/badges/thesaasdir.svg" alt="Featured on TheSaaSDir" width="182" height="46" loading="lazy"></a>
         </div></div>
       </section>
       <div class="site-end-meta">
