@@ -390,6 +390,8 @@
         <a href="mailto:aman@ihatetool.site?subject=ihatetool" translate="no">aman@ihatetool.site</a>
         <a class="site-end-top" href="#main" translate="no"><span>Back to top</span> <span aria-hidden="true">↑</span></a>
       </div>`;
+    const initialBadges = window.ihatetoolInitialBadges;
+    if (initialBadges) element.querySelector('.footer-featured').replaceWith(initialBadges);
     element.querySelector('.site-end-top').addEventListener('click', event => {
       event.preventDefault();
       const main = document.getElementById('main');
