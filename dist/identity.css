@@ -1735,3 +1735,15 @@ html[data-theme="dark"] {--category-description:#d4d4d8;}
  .layout-tool #main > div.h-full > section > div > :is(ol,ol ~ p,ol ~ ul) {grid-column:1;}
  .layout-tool #main > div.h-full > section > div > div:has(dl) {grid-column:2;grid-row:1/span 4;}
 }
+
+.site-end .footer-featured {min-width:0;padding-block:20px;border-top:1px solid var(--edge);}
+.footer-featured h2 {margin:0 0 12px;font-size:1rem;font-weight:650;}
+.footer-badge-window {container-type:inline-size;overflow-x:auto;}
+.footer-badge-row {display:flex;align-items:center;gap:16px;width:max-content;padding:3px;}
+.footer-badge-row a {display:block;flex:none;}
+.footer-badge-row img {display:block;width:200px;height:54px;}
+@media(prefers-reduced-motion:no-preference){
+ .footer-badge-window:not(:focus-within):not(:hover) .footer-badge-row {animation:footer-badge-pan 24s ease-in-out infinite alternate;}
+ @keyframes footer-badge-pan {from{transform:translateX(0);}to{transform:translateX(calc(var(--footer-pan-sign,1) * min(0px,100cqw - 100%)));}}
+ [dir=rtl] .footer-badge-row {--footer-pan-sign:-1;}
+}

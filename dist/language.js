@@ -375,6 +375,12 @@
         <a href="https://apps.microsoft.com/detail/9P3RWFQ5TPCV"><span class="store-mark" aria-hidden="true"></span>Microsoft Store</a>
         <a href="https://x.com/BuildByAman/" translate="no" dir="ltr">@BuildByAman</a></div>
       </nav>
+      <section class="footer-featured" aria-labelledby="footer-featured-title">
+        <h2 id="footer-featured-title">Featured on</h2>
+        <div class="footer-badge-window"><div class="footer-badge-row">
+          <a href="https://twelve.tools" target="_blank" rel="noopener noreferrer"><img src="/badges/twelve-tools-dark.svg" alt="Featured on Twelve Tools" width="200" height="54" loading="lazy"></a>
+        </div></div>
+      </section>
       <div class="site-end-meta">
         <p><a href="/" translate="no">ihatetool</a> · <span>Made by</span> <span translate="no">Aman Gautam</span></p>
         <a href="mailto:aman@ihatetool.site?subject=ihatetool" translate="no">aman@ihatetool.site</a>
