@@ -382,6 +382,7 @@
           <a href="https://nicklaunches.com/products/ihatetool/" target="_blank" rel="noopener noreferrer"><img src="/badges/nick-launches.png" alt="ihatetool on Nick Launches" width="244" height="56" loading="lazy"></a>
           <a href="https://thesaasdir.com/product/ihatetool?ref=badge" rel="dofollow"><img src="/badges/thesaasdir.svg" alt="Featured on TheSaaSDir" width="182" height="46" loading="lazy"></a>
           <a href="https://thedevtoolsdir.com/product/ihatetool?ref=badge" rel="dofollow"><img src="/badges/thedevtoolsdir.svg" alt="Featured on TheDevToolsDir" width="182" height="46" loading="lazy"></a>
+          <a href="https://saaslineup.com/product/ihatetool?ref=badge" rel="dofollow"><img src="/badges/saaslineup.svg" alt="Featured on SaaSLineup" width="182" height="46" loading="lazy"></a>
         </div></div>
       </section>
       <div class="site-end-meta">
