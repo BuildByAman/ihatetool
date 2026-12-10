@@ -1741,7 +1741,8 @@ html[data-theme="dark"] {--category-description:#d4d4d8;}
 .footer-badge-window {container-type:inline-size;overflow-x:auto;}
 .footer-badge-row {display:flex;align-items:center;gap:16px;width:max-content;padding:3px;}
 .footer-badge-row a {display:block;flex:none;}
-.footer-badge-row img {display:block;width:200px;height:54px;}
+.footer-badge-row img {display:block;height:54px;object-fit:contain;}
+.footer-badge-row img[height="56"] {height:56px;}
 @media(prefers-reduced-motion:no-preference){
  .footer-badge-window:not(:focus-within):not(:hover) .footer-badge-row {animation:footer-badge-pan 24s ease-in-out infinite alternate;}
  @keyframes footer-badge-pan {from{transform:translateX(0);}to{transform:translateX(calc(var(--footer-pan-sign,1) * min(0px,100cqw - 100%)));}}
